@@ -223,3 +223,39 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
  .section.physics-section{padding-left:12px;padding-right:12px}
  .lesson .equation{font-size:11px!important;padding:10px 6px!important}
 }
+
+/* ASTRAL redesign / bilingual cockpit */
+:root{--bg:#07111c;--line:#28485b;--ice:#83e9f5;--muted:#91a9b9}
+body{background:#07111c;background-image:radial-gradient(ellipse at 82% 0%,#16415a38,transparent 35%),radial-gradient(ellipse at 0% 65%,#19345228,transparent 38%)}
+.topbar{display:grid;grid-template-columns:auto auto 1fr auto;gap:clamp(12px,2vw,34px);padding-inline:clamp(16px,4vw,64px);background:#07111cef;border-color:#29465b}
+.brand-mark{border:0;background:linear-gradient(145deg,#16384c,#0b1c2a);border-radius:9px;box-shadow:0 0 22px #65e8f322}
+.topbar nav{justify-self:center;gap:clamp(12px,2vw,30px)}
+.language-switch{position:relative;width:92px;height:38px;padding:3px;display:flex;align-items:center;justify-content:space-between;border:1px solid #3c6579;border-radius:99px;background:#0b1d2b;cursor:pointer;color:#a6c2d1;font:10px var(--mono);letter-spacing:.08em;box-shadow:inset 0 1px 5px #0008,0 0 18px #65dff211;transition:.25s}
+.language-switch:hover{border-color:var(--ice);box-shadow:0 0 22px #65dff233}
+.language-option{z-index:2;width:42px;text-align:center;font-weight:700;transition:color .25s}
+.language-option.active{color:#06131d}
+.language-knob{position:absolute;z-index:1;left:3px;top:3px;width:42px;height:30px;border-radius:99px;background:linear-gradient(135deg,#a5f6fa,#53c9dc);box-shadow:0 2px 12px #59d8ec66;transition:transform .38s cubic-bezier(.2,.9,.2,1.25)}
+.language-switch[aria-checked="true"] .language-knob{transform:translateX(42px);background:linear-gradient(135deg,#ffe1ae,#e5a65c)}
+.language-switch[aria-checked="true"] .tm{color:#9ab4c4}
+.language-switch[aria-checked="true"] .en{color:#17202a}
+.hero{background:radial-gradient(ellipse at 73% 46%,#164d6333,transparent 42%)}
+.hero h1{font-size:clamp(68px,10vw,148px);line-height:.83;letter-spacing:-.09em;text-shadow:0 14px 60px #0006}
+.hero h1 span{color:#80e5ee;text-shadow:0 0 45px #56d9ec44}
+.hero-grid{background-size:68px 68px;opacity:.18}
+.planet-grid{border:1px solid #2b475b;border-radius:14px;overflow:hidden;box-shadow:0 25px 70px #0004}
+.planet-card{background:linear-gradient(150deg,#102537,#091521);min-height:330px}
+.planet-card:hover{background:linear-gradient(145deg,#18384b,#0b1c2a)}
+.sim-layout{border-radius:16px;border-color:#3a657b;box-shadow:0 30px 100px #0008,0 0 60px #5ddced16}
+.control-panel{background:linear-gradient(160deg,#142c40,#091521 78%)}
+.lander-canvas{height:clamp(360px,43vw,560px);background:radial-gradient(ellipse at 50% 76%,#e98b5b55,transparent 37%),radial-gradient(ellipse at 50% 22%,#1b789b88,transparent 58%),linear-gradient(180deg,#040b17 0%,#102b43 52%,#263e50 73%,#a16b4c 100%)}
+.lander-canvas:before{height:145px;bottom:-62px;background:radial-gradient(ellipse at 50% 0%,#e6b07b,#9b5f47 46%,#281f2a 100%);box-shadow:0 -25px 75px #ed9d6a55}
+.lander-canvas canvas{filter:saturate(1.2) contrast(1.08)}
+.telemetry-grid>div{background:linear-gradient(145deg,#122b3d,#0a1927);border-color:#2b495d}
+.lesson{border:1px solid #2a4b60;border-radius:12px;background:linear-gradient(145deg,#132b3d,#0a1927);box-shadow:0 14px 40px #0002}
+.lesson .equation{border-radius:8px;background:linear-gradient(110deg,#0c3042,#121e33)}
+.mission-card{border:1px solid #38576a;border-radius:18px;overflow:hidden;background:linear-gradient(120deg,#112b3c,#091522)}
+.method-grid>div{border-top:2px solid #5ed7e8;padding-top:20px}
+footer{border-top:1px solid #2b4559;background:#06101a}
+@media(max-width:1050px){.topbar{grid-template-columns:auto auto 1fr auto}.topbar nav{gap:12px}.system-status{display:none}}
+@media(max-width:760px){.topbar{display:flex;gap:12px;padding-inline:14px;height:64px}.brand{margin-right:auto}.language-switch{order:2;flex:0 0 92px}.top-actions{order:3;gap:10px}.topbar nav{top:63px}.hero{min-height:760px}.hero-visual{inset:280px -22% 45px -5%;opacity:.62}.hero-copy{z-index:3}.hero h1{font-size:clamp(66px,15vw,100px)}.section{padding:76px 18px}.lander-canvas{height:clamp(330px,100vw,470px)}}
+@media(max-width:380px){.brand{font-size:12px;letter-spacing:.16em}.topbar{gap:7px;padding-inline:10px}.language-switch{transform:scale(.92);transform-origin:right center;margin-left:-4px}.launch-link{padding:9px 10px;font-size:10px}}
