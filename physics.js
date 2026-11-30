@@ -20,7 +20,7 @@ export const WORLDS=[
 {id:'pluto',name:'Pluto',kind:'Dwarf planet',radius:1188300,mu:8.71e11,rotation:-551856,g:.62,atmosphere:true,density:1e-5,scaleHeight:17000,temp:44,colors:['#c9b2a1','#77645b','#ead9c9'],description:'A distant icy dwarf planet with a tenuous atmosphere that changes seasonally.'},
 {id:'ceres',name:'Ceres',kind:'Dwarf planet',radius:469700,mu:6.263e10,rotation:32668,g:.27,atmosphere:false,density:0,scaleHeight:1,temp:167,colors:['#8c8984','#49494a','#c8c3bc'],description:'The largest object in the asteroid belt, with extremely weak surface gravity.'}
 ];
-export const byId=id=>WORLDS.find(w=>w.id===id)||byId('mars');
+export const byId=id=>WORLDS.find(w=>w.id===id)||WORLDS.find(w=>w.id==='mars');
 export const gravityAt=(b,h)=>b.mu/Math.pow(b.radius+Math.max(0,h),2);
 export const densityAt=(b,h)=>b.atmosphere?b.density*Math.exp(-Math.max(0,h)/Math.max(1,b.scaleHeight)):0;
 export function createFlight(body,fuel=1200,engine='chemical'){return{body,engine,status:'ready',time:0,altitude:12000,vx:2*Math.PI*(body.radius+12000)/body.rotation,vy:-75,mass:800+fuel,fuel,throttle:0,pitch:0,events:['Flight computer ready · SI units · fixed 60 Hz integration'],touchdown:null};}
