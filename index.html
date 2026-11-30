@@ -1,9 +1,134 @@
 <!doctype html>
-<html lang="tk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111c"><link rel="icon" type="image/svg+xml" href="favicon.svg"><meta name="description" content="ORBITAL — an interactive planetary landing simulator."><title>ORBITAL — Planetary Landing Simulator</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script><script type="module" src="app.js"></script></head><body>
-<header class="topbar"><a class="brand" href="#home"><span class="brand-mark">◎</span>ORBITAL</a><nav id="main-nav"><a href="#simulator">Simulýator</a><a href="#atlas">Planetalar atlasy</a><a href="#physics">Fizika laboratoriýasy</a><a href="#missions">Wezipeler</a><a href="#method">Usulyýet</a></nav><div class="top-actions"><button class="language-switch" id="language-switch" type="button" role="switch" aria-checked="false" aria-label="Dili üýtget" title="Dili üýtget"><span class="language-option en">EN</span><span class="language-option tm active">TM</span><span class="language-knob"></span></button><span class="system-status"><i></i> ULGAMLAR TAÝÝAR</span><a class="launch-link" href="#simulator">Başlat ↗</a><button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menýuny aç" aria-expanded="false">☰</button></div></header>
-<main><section class="hero" id="home"><div class="hero-grid"></div><div class="hero-copy"><p class="eyebrow"><b></b> GÜN ULGAMY BOÝUNÇA UÇUŞ DINAMIKASY LABORATORIÝASY</p><h1>Äleme<br><span>gon.</span></h1><p class="hero-lede">Gün ulgamynyň dürli dünýälerinde atmosfera gatlaklaryndan geçişi we hereketlendirijili düşüşi dolandyr. Her bir traýektoriýa fiziki kanunlara we seniň saýlawlaryňa bagly.</p><div class="hero-buttons"><a class="btn primary" href="#simulator">Simulýatory başlat ↗</a><a class="btn secondary" href="#physics">Fizikany öwren →</a></div><div class="hero-stats"><div><strong>18</strong><small>DÜNÝÄLER</small></div><div><strong>60 Hz</strong><small>HASAP ÄDIMI</small></div><div><strong>SI</strong><small>SI BIRLIKLERI</small></div></div></div><div class="hero-visual"><div id="solar-canvas"></div><div class="orbit-label label-one">MARS / 01</div><div class="orbit-label label-two">SOL SYSTEM</div><div class="visual-hint">AÝLA · ÝAKYNLAŞDYR</div></div><div class="hero-bottom">UÇUŞ DINAMIKASY / OKUW MODELI <span>01 — 05</span></div></section>
-<section class="section destinations" id="atlas"><div class="section-head"><div><p class="eyebrow">UGURLAR / 01</p><h2>Her dünýäde<br>gonuş başgaça.</h2><p class="section-lede">Aýyň howasyz ýüzünden Titanyň gür atmosferasyna çenli her bir dünýä başga düşüş usulyny talap edýär.</p></div><a class="text-link" href="#atlas-grid">Planetalar atlasyna geç ↗</a></div><div class="planet-grid" id="atlas-grid"></div></section>
-<section class="sim-section section" id="simulator"><div class="section-head"><div><p class="eyebrow">UÇUŞ DOLANDYRYŞ / 02</p><h2>Seniň traýektoriýaň.<br>Seniň kararyň.</h2><p class="section-lede">Gäminiň sazlamalaryny saýla, barjak dünýäňi kesgitle we hereketlendirijiniň itiş güýjüni dolandyr. Hasaplama ýönekeýleşdirilen fiziki model boýunça ýerine ýetirilýär.</p></div><div class="live-pill"><i></i> JANLY SIMULÝASIÝA</div></div><div class="sim-layout"><aside class="control-panel"><div class="panel-title"><span>WEZIPE SAZLAMALARY</span><span class="mono">01 / 04</span></div><label class="field-label" for="body-select">BARJAK ÝERIŇ</label><select id="body-select"></select><div class="body-facts" id="body-facts"></div><div class="panel-rule"></div><label class="field-label" for="engine-select">HEREKETLENDIRIJINIŇ GÖRNÜŞI</label><select id="engine-select"><option value="chemical">Himiki / ýokary itiş</option><option value="efficient">Netijeli / pes itiş</option></select><div class="range-row"><label class="field-label" for="fuel-range">ÝANGYÇ MUKDARY</label><output id="fuel-output">1,200 kg</output></div><input id="fuel-range" type="range" min="300" max="2400" step="50" value="1200"><div class="range-row"><label class="field-label" for="throttle-range">ITIŞ DEREJESI</label><output id="throttle-output">0%</output></div><input id="throttle-range" type="range" min="0" max="100" value="0"><div class="range-row"><label class="field-label" for="pitch-range">GÄMINIŇ EGILIŞ BURÇY</label><output id="pitch-output">0°</output></div><input id="pitch-range" type="range" min="-20" max="20" value="0"><div class="control-buttons"><button class="btn primary" id="start-btn">Düşüşi başlat</button><button class="btn secondary" id="pause-btn" disabled>Wagtlaýyn duruz</button><button class="icon-btn" id="reset-btn">↺</button></div><div class="keyboard-note">BOŞLUK: BAŞLAT / DURUZ · ↑ ↓: ITIŞ DEREJESI · R: GAÝTALA</div></aside><div class="flight-display"><div class="display-top"><span>DAŞKY KAMERA / GÖZEGÇILIK</span><span id="flight-state" class="state-chip">TAÝÝAR</span></div><div id="lander-canvas" class="lander-canvas"><div class="scene-overlay"><span id="scene-world">MARS / ÝÜZE DÜŞÜŞ</span><span>SIMULÝASIÝA GÖRNÜŞI</span><span class="camera-hint">SÜÝŞÜR · ZOOM</span></div><div class="altitude-marker"><span>BEÝIKLIK</span><strong id="scene-altitude">12.0 <small>km</small></strong></div></div><div class="telemetry-grid"><div><small>BEÝIKLIK</small><strong id="altitude">12,000 <i>m</i></strong></div><div><small>DIK TIZLIK</small><strong id="vertical-speed">−75.0 <i>m/s</i></strong></div><div><small>ÝERE GÖRÄ GAPDAL TIZLIK</small><strong id="horizontal-speed">0.0 <i>m/s</i></strong></div><div><small>AGYRLYK TIZLENMESI</small><strong id="gravity">3.71 <i>m/s²</i></strong></div><div><small>GÄMINIŇ MASSASY</small><strong id="mass">2,000 <i>kg</i></strong></div><div><small>ÝANGYÇ</small><strong id="fuel">1,200 <i>kg</i></strong></div><div><small>GAPDAL SÜÝŞMESI</small><strong id="downrange">0 <i>m</i></strong></div></div><div class="event-log"><div class="panel-title"><span>UÇUŞ WAKALARY</span><span class="mono" id="sim-time">T+00:00</span></div><div id="events"><p class="event"><i></i> Uçuş kompýuteri taýýar · SI birlikleri · 60 Hz hasaplama</p></div></div></div></div><p class="model-note"><b>MODEL BARADA</b> 3D görnüş bilen görkezilýän okuw maksatly 2D nokat-massa uçuş modeli. Hakyky missiýa simulýatory däl; aerodinamika, relýef, gurluş ýükleri we dolandyryş ýönekeýleşdirilen.</p></section>
-<section class="section physics-section" id="physics"><div class="section-head"><div><p class="eyebrow">UÇUŞ AKADEMIÝASY / 03</p><h2>Synag arkaly<br>fizikany öwren.</h2><p class="section-lede">Formulalary uçuşdaky gämi bilen baglanyşdyr. Parametri üýtget we netijesini gör.</p></div></div><div class="lesson-grid"><article class="lesson"><span>01 / GRAVITY</span><div class="equation">g(h) = GM⁄(R + h)²</div><h3>Agyrlyk beýiklik bilen üýtgeýär.</h3><p>Planetanyň merkezinden uzaklaşdygyňça agyrlyk güýji peselýär.</p></article><article class="lesson"><span>02 / PROPULSION</span><div class="equation">F = ṁ · Isp · g₀</div><h3>Itiş güýji ýangyjy sarp edýär.</h3><p>Ýangyç sarp edilende gäminiň massasy azalýar we şol bir itiş has köp tizlenme döredýär.</p></article><article class="lesson"><span>03 / ATMOSPHERE</span><div class="equation">D = ½ ρv²CdA</div><h3>Howa garşylygy atmosfera bagly.</h3><p>Atmosferanyň dykyzlygy we otnositel tizlik aerodinamiki garşylygy kesgitleýär.</p></article><article class="lesson"><span>04 / LANDING</span><div class="equation">Δv = Ispg₀ ln(m₀/m₁)</div><h3>Her hereketiň öz bahasy bar.</h3><p>Raketa deňlemesi ýangyç massasyny gazanylýan tizlik üýtgemesi bilen baglanyşdyrýar.</p></article></div></section>
-<section class="mission-section section" id="missions"><div class="mission-card"><div><p class="eyebrow">WEZIPE 01 / ARES ILKINJI ŞÖHLESI</p><h2>Mars garaşýar.<br>Indi seniň nobatyň.</h2><p>Marsyň ýüzüne dolandyrylýan gonuşy amala aşyr. Dik tizligi pes sakla, gapdal süýşmäni dolandyr we ýangyç ätiýaçlygyny gora.</p><a class="btn primary" href="#simulator" id="mars-mission">Dolandyrylýan wezipä başla ↗</a></div><div class="mission-graphic"><div class="mars-disc"></div><div class="mission-crosshair">+</div><span>14.6° N / 175.2° E<br>REFERENCE LANDING ZONE</span></div></div></section>
-<section class="section methodology" id="method"><div class="section-head"><div><p class="eyebrow">AÇYKLYK / 04</p><h2>Gözellikden öň ylym.</h2><p class="section-lede">Dünýä parametrleri takmynan salgylanma bahalarydyr. Model ýönekeýleşdirilen simulýasiýany hakyky inženerçilik hökmünde görkezmeýär.</p></div></div><div class="method-grid"><div><strong>01</strong><h3>Salgylanma hemişelikleri</h3><p>Planetalaryň GM bahasy, ortaça radiusy, aýlanma döwri we atmosfera görkezijileri takmynan salgylanma maglumatlarydyr.</p></div><div><strong>02</strong><h3>Sanly integrasiýa</h3><p>Hereket her 1/60 sekuntda ýarym-implisit Euler usuly arkaly hasaplanýar.</p></div><div><strong>03</strong><h3>Hakyky ugurlar</h3><p>Gaz we buz äpetleriniň gonup boljak anyk gaty ýüzi ýok. Şonuň üçin olarda gonuş däl-de, atmosfera zondynyň çäkleri modellenýär.</p></div></div><div class="source-links"><span>YLMY SALGYLANMALAR</span><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noreferrer">NASA Planetary Fact Sheet ↗</a><a href="https://ssd.jpl.nasa.gov/" target="_blank" rel="noreferrer">JPL Solar System Dynamics ↗</a><a href="https://science.nasa.gov/solar-system/" target="_blank" rel="noreferrer">NASA Solar System Exploration ↗</a></div></section></main><footer><a class="brand" href="#home"><span class="brand-mark">◎</span>ORBITAL</a><p>Bilesigelijiler üçin uçuş dinamikasy laboratoriýasy.</p><span class="footer-tag">EDUCATIONAL MODEL · V1.0</span></footer></body></html>
+<html lang="tk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b10">
+<meta name="description" content="ORBITAL — planetary landing simulator and flight dynamics laboratory.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<title>ORBITAL — Planetary Landing Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#home" aria-label="ORBITAL home"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15"/><ellipse cx="20" cy="20" rx="19" ry="7" transform="rotate(-32 20 20)"/><circle cx="20" cy="20" r="3"/></svg></span><span>ORBITAL<span class="brand-sub">FLIGHT SYSTEMS</span></span></a>
+  <nav id="main-nav"><a href="#simulator">Simulýator</a><a href="#atlas">Planetalar</a><a href="#physics">Fizika</a><a href="#missions">Wezipeler</a><a href="#method">Usulyýet</a></nav>
+  <div class="top-actions">
+    <button class="language-switch" id="language-switch" type="button" role="switch" aria-checked="true" data-language="tk" aria-label="Dili üýtget" title="Dili üýtget"><span class="language-option en">EN</span><span class="language-option tm active">TM</span><span class="language-knob"></span></button>
+    <a class="launch-link" href="#simulator">Missiýa ↗</a>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menýuny aç" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <div class="hero-ambient"></div>
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="eyebrow-line"></span> ORBITAL FLIGHT SYSTEMS <span class="eyebrow-index">/ 001</span></p>
+    <p class="hero-kicker">PLANETARY DESCENT PROGRAM</p>
+    <h1>Äleme<br><em>gon.</em></h1>
+    <p class="hero-lede">Gün ulgamynyň başga dünýälerinde gonuşy dolandyr. Agyrlyk güýjüni, atmosferany we hereketlendirijini duý — her bir karar traýektoriýaňy üýtgedýär.</p>
+    <div class="hero-buttons"><a class="btn primary" href="#simulator">Simulýatory aç <span>↗</span></a><a class="btn text-button" href="#atlas">Dünýälere syn et <span>↓</span></a></div>
+    <div class="hero-stats"><div><strong>18</strong><small>DÜNÝÄ</small></div><div><strong>60 <i>Hz</i></strong><small>HASAP ÄDIMI</small></div><div><strong>SI</strong><small>ÖLÇEG BIRLIKLERI</small></div></div>
+  </div>
+  <div class="hero-visual">
+    <div id="solar-canvas"></div>
+    <div class="hero-visual-shade"></div>
+    <div class="hero-coordinate coord-top">MARS / ELYSIUM PLANITIA</div>
+    <div class="hero-coordinate coord-bottom">LAT 25.0° N <span>·</span> LON 147.0° E</div>
+    <div class="hero-scan"><span></span><span></span><span></span></div>
+    <div class="hero-caption"><span class="caption-dot"></span> DESCENT VEHICLE / MARK III <span class="caption-divider"></span> LIVE 3D RENDER</div>
+  </div>
+  <div class="hero-bottom"><span>FLIGHT DYNAMICS LABORATORY</span><span>01 — 05 <b>SCROLL TO EXPLORE ↓</b></span></div>
+</section>
+
+<section class="sim-section section" id="simulator">
+  <div class="section-heading">
+    <div><p class="eyebrow"><span class="eyebrow-line"></span> FLIGHT OPERATIONS <span class="eyebrow-index">/ 002</span></p><h2>Missiýa <em>dolandyryşy.</em></h2><p class="section-lede">Gämini taýýarla. Barjak dünýäňi saýla. Düşüş wagtynda her bir görkezijä gözegçilik et.</p></div>
+    <div class="mission-status"><span class="status-pulse"></span><span class="live-pill">JANLY SIMULÝASIÝA</span><small>SIM / 01</small></div>
+  </div>
+  <div class="sim-shell">
+    <aside class="control-panel">
+      <div class="panel-topline"><span>WEZIPE KONFIGURASIÝASY</span><b>01 <i>/</i> 04</b></div>
+      <div class="control-block">
+        <label class="field-label" for="body-select"><span>01</span> BARJAK ÝERIŇ</label>
+        <select id="body-select"></select>
+        <div class="body-facts" id="body-facts"></div>
+      </div>
+      <div class="control-block">
+        <label class="field-label" for="engine-select"><span>02</span> HEREKETLENDIRIJINIŇ GÖRNÜŞI</label>
+        <select id="engine-select"><option value="chemical">Himiki / ýokary itiş</option><option value="efficient">Netijeli / pes itiş</option></select>
+      </div>
+      <div class="control-block range-control">
+        <div class="range-row"><label class="field-label" for="fuel-range"><span>03</span> ÝANGYÇ MUKDARY</label><output id="fuel-output">1,200 kg</output></div>
+        <input id="fuel-range" type="range" min="300" max="2400" step="50" value="1200">
+        <div class="range-scale"><span>300 KG</span><span>2,400 KG</span></div>
+      </div>
+      <div class="control-block range-control">
+        <div class="range-row"><label class="field-label" for="throttle-range"><span>04</span> ITIŞ DEREJESI</label><output id="throttle-output">0%</output></div>
+        <input id="throttle-range" type="range" min="0" max="100" value="0">
+        <div class="range-scale"><span>0%</span><span>100%</span></div>
+      </div>
+      <div class="control-block range-control">
+        <div class="range-row"><label class="field-label" for="pitch-range"><span>05</span> GÄMINIŇ EGILIŞ BURÇY</label><output id="pitch-output">0°</output></div>
+        <input id="pitch-range" type="range" min="-20" max="20" value="0">
+        <div class="range-scale"><span>−20°</span><span>+20°</span></div>
+      </div>
+      <div class="control-buttons"><button class="btn primary" id="start-btn">Düşüşi başlat <span>↗</span></button><button class="btn pause-button" id="pause-btn" disabled>Duruz</button><button class="icon-btn" id="reset-btn" aria-label="Gaýtadan başlat">↺</button></div>
+      <div class="keyboard-note"><span>SPACE</span> BAŞLAT / DURUZ <i>·</i> <span>↑ ↓</span> ITIŞ <i>·</i> <span>R</span> RESET</div>
+    </aside>
+    <div class="flight-display">
+      <div class="display-top"><span><i class="display-live"></i> DAŞKY KAMERA / GÖZEGÇILIK</span><span id="flight-state" class="state-chip">TAÝÝAR</span></div>
+      <div id="lander-canvas" class="lander-canvas">
+        <div class="scene-overlay"><span id="scene-world">MARS / ÝÜZE DÜŞÜŞ</span><span>ORBITAL / VIEWPORT 01</span><span class="camera-hint">SÜÝŞÜR · ÝAKYNLAŞDYR</span></div>
+        <div class="altitude-marker"><span>BEÝIKLIK</span><strong id="scene-altitude">12.0 <small>km</small></strong><div class="altitude-track"><i></i></div></div>
+        <div class="viewport-corner corner-tl"></div><div class="viewport-corner corner-br"></div>
+      </div>
+      <div class="telemetry-grid">
+        <div><small>BEÝIKLIK</small><strong id="altitude">12,000 <i>m</i></strong></div>
+        <div><small>DIK TIZLIK</small><strong id="vertical-speed">−75.0 <i>m/s</i></strong></div>
+        <div><small>ÝERE GÖRÄ GAPDAL TIZLIK</small><strong id="horizontal-speed">0.0 <i>m/s</i></strong></div>
+        <div><small>AGYRLYK TIZLENMESI</small><strong id="gravity">3.71 <i>m/s²</i></strong></div>
+        <div><small>GÄMINIŇ MASSASY</small><strong id="mass">2,000 <i>kg</i></strong></div>
+        <div><small>ÝANGYÇ</small><strong id="fuel">1,200 <i>kg</i></strong></div>
+        <div><small>GAPDAL SÜÝŞMESI</small><strong id="downrange">0 <i>m</i></strong></div>
+      </div>
+      <div class="event-log"><div class="panel-title"><span>UÇUŞ WAKALARY</span><span class="mono" id="sim-time">T+00:00</span></div><div id="events"><p class="event"><i></i> Uçuş kompýuteri taýýar · SI birlikleri · 60 Hz hasaplama</p></div></div>
+    </div>
+  </div>
+  <p class="model-note"><b>MODEL BARADA</b> 3D görnüş bilen görkezilýän okuw maksatly 2D nokat-massa uçuş modeli. Hakyky missiýa simulýatory däl; aerodinamika, relýef, gurluş ýükleri we dolandyryş ýönekeýleşdirilen.</p>
+</section>
+
+<section class="section atlas-section" id="atlas">
+  <div class="section-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> CELESTIAL DATABASE <span class="eyebrow-index">/ 003</span></p><h2>18 dünýä.<br><em>18 şert.</em></h2><p class="section-lede">Her bir asman jisimi öz agyrlyk güýjüni, atmosferasyny we gonuş şertlerini getirýär.</p></div><a class="text-link" href="#simulator">WEZIPE SAÝLA <span>↗</span></a></div>
+  <div class="planet-grid" id="atlas-grid"></div>
+</section>
+
+<section class="section physics-section" id="physics">
+  <div class="section-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> FLIGHT ACADEMY <span class="eyebrow-index">/ 004</span></p><h2>Fizikany <em>duý.</em></h2><p class="section-lede">Formulalaryň uçuşa nähili täsir edýändigini öwren. Parametri üýtget — netijesini gör.</p></div></div>
+  <div class="lesson-grid">
+    <article class="lesson"><span>01 / GRAVITY</span><div class="equation">g(h) = GM / (R + h)²</div><h3>Agyrlyk beýiklik bilen üýtgeýär.</h3><p>Planetanyň merkezinden uzaklaşdygyňça agyrlyk güýji peselýär.</p></article>
+    <article class="lesson"><span>02 / PROPULSION</span><div class="equation">F = ṁ · Isp · g₀</div><h3>Itiş güýji ýangyjy sarp edýär.</h3><p>Ýangyç sarp edilende gäminiň massasy azalýar we şol bir itiş has köp tizlenme döredýär.</p></article>
+    <article class="lesson"><span>03 / ATMOSPHERE</span><div class="equation">D = ½ ρv²CdA</div><h3>Howa garşylygy atmosfera bagly.</h3><p>Atmosferanyň dykyzlygy we otnositel tizlik aerodinamiki garşylygy kesgitleýär.</p></article>
+    <article class="lesson"><span>04 / LANDING</span><div class="equation">Δv = Ispg₀ ln(m₀/m₁)</div><h3>Her hereketiň öz bahasy bar.</h3><p>Raketa deňlemesi ýangyç massasyny gazanylýan tizlik üýtgemesi bilen baglanyşdyrýar.</p></article>
+  </div>
+</section>
+
+<section class="mission-section section" id="missions">
+  <div class="mission-card"><div class="mission-copy"><p class="eyebrow"><span class="eyebrow-line"></span> MISSION 01 / ARES FIRST LIGHT</p><h2>Mars garaşýar.<br><em>Sen taýynmy?</em></h2><p>Marsyň ýüzüne dolandyrylýan gonuşy amala aşyr. Dik tizligi pes sakla, gapdal süýşmäni dolandyr we ýangyç ätiýaçlygyny gora.</p><a class="btn primary" href="#simulator" id="mars-mission">Wezipä başla <span>↗</span></a></div><div class="mission-graphic"><div class="mars-disc"></div><div class="mission-crosshair">+</div><div class="mission-coordinate">25° 00′ N<br>147° 00′ E</div><span>SALGYLANDYRYŞ GONUŞ ZOLAGY</span></div></div>
+</section>
+
+<section class="section methodology" id="method">
+  <div class="section-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> ENGINEERING NOTES <span class="eyebrow-index">/ 005</span></p><h2>Gözellikden öň <em>ylym.</em></h2><p class="section-lede">Dünýä parametrleri takmynan salgylanma bahalarydyr. Model ýönekeýleşdirilen simulýasiýany hakyky inženerçilik hökmünde görkezmeýär.</p></div></div>
+  <div class="method-grid"><div><strong>01</strong><h3>Salgylanma hemişelikleri</h3><p>Planetalaryň GM bahasy, ortaça radiusy, aýlanma döwri we atmosfera görkezijileri takmynan salgylanma maglumatlarydyr.</p></div><div><strong>02</strong><h3>Sanly integrasiýa</h3><p>Hereket her 1/60 sekuntda ýarym-implisit Euler usuly arkaly hasaplanýar.</p></div><div><strong>03</strong><h3>Hakyky ugurlar</h3><p>Gaz we buz äpetleriniň gonup boljak anyk gaty ýüzi ýok. Şonuň üçin olarda gonuş däl-de, atmosfera zondynyň çäkleri modellenýär.</p></div></div>
+  <div class="source-links"><span>YLMY SALGYLANMALAR</span><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noreferrer">NASA Planetary Fact Sheet ↗</a><a href="https://ssd.jpl.nasa.gov/" target="_blank" rel="noreferrer">JPL Solar System Dynamics ↗</a><a href="https://science.nasa.gov/solar-system/" target="_blank" rel="noreferrer">NASA Solar System Exploration ↗</a></div>
+</section>
+</main>
+<footer><a class="brand" href="#home"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15"/><ellipse cx="20" cy="20" rx="19" ry="7" transform="rotate(-32 20 20)"/><circle cx="20" cy="20" r="3"/></svg></span><span>ORBITAL<span class="brand-sub">FLIGHT SYSTEMS</span></span></a><p>Bilesigelijiler üçin uçuş dinamikasy laboratoriýasy.</p><span class="footer-tag">EDUCATIONAL MODEL · V1.1</span></footer>
+</body>
+</html>
