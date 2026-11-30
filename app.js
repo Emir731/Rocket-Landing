@@ -3,65 +3,176 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {WORLDS,byId,createFlight,advanceFlight,gravityAt,ENGINES} from './physics.js';
 const $=id=>document.getElementById(id),fmt=(n,d=1)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
 function initScene(el,mode='system'){
- if(!el)return null;let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});}catch{return null;}
+ if(!el)return null;
+ let renderer;
+ try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});}catch{return null;}
  const system=mode==='system',body=system?null:mode.body;
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(el.clientWidth,el.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;el.appendChild(renderer.domElement);
- const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(system?42:38,el.clientWidth/el.clientHeight,.1,1500);camera.position.set(0,system?8:3.5,system?20:13.5);
- scene.add(new THREE.HemisphereLight(0xc7e6ff,0x332538,1.65));const key=new THREE.PointLight(0xffdfbd,260,220);key.position.set(-9,14,12);scene.add(key);const rim=new THREE.DirectionalLight(0x69dfff,1.8);rim.position.set(8,6,-9);scene.add(rim);
- const starGeo=new THREE.BufferGeometry(),stars=[];for(let i=0;i<2800;i++){const r=45+Math.random()*150,a=Math.random()*Math.PI*2,z=Math.random()*2-1;stars.push(r*Math.sqrt(1-z*z)*Math.cos(a),r*z,r*Math.sqrt(1-z*z)*Math.sin(a));}starGeo.setAttribute('position',new THREE.Float32BufferAttribute(stars,3));scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xcceeff,size:.13,transparent:true,opacity:.9})));
- const root=new THREE.Group();scene.add(root);let lander=null,flame=null,coreFlame=null,dust=null,clock=0;const animated=[];
- function texture(b){const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');x.fillStyle=b.colors[0];x.fillRect(0,0,1024,1024);let seed=b.id.length*7919;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};for(let i=0;i<15000;i++){x.fillStyle=rand()>.5?b.colors[1]+'22':b.colors[2]+'20';x.beginPath();x.arc(rand()*1024,rand()*1024,rand()*2.8+.3,0,Math.PI*2);x.fill();}for(let i=0;i<180;i++){const px=rand()*1024,py=rand()*1024,r=5+rand()*42,g=x.createRadialGradient(px-r*.2,py-r*.25,r*.08,px,py,r);g.addColorStop(0,b.colors[2]+'00');g.addColorStop(.62,b.colors[1]+'35');g.addColorStop(.8,b.colors[1]+'a0');g.addColorStop(.9,b.colors[2]+'70');g.addColorStop(1,b.colors[1]+'00');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fill();}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
- function planet(b,r,pos){const m=new THREE.Mesh(new THREE.SphereGeometry(r,96,72),new THREE.MeshStandardMaterial({map:texture(b),roughness:.94}));m.position.set(...pos);root.add(m);const aura=new THREE.Mesh(new THREE.SphereGeometry(r*1.06,64,48),new THREE.MeshBasicMaterial({color:b.colors[2],transparent:true,opacity:.07,side:THREE.BackSide,depthWrite:false}));m.add(aura);animated.push(m);return m;}
- if(system){
-  const sun=new THREE.Mesh(new THREE.SphereGeometry(1.7,80,64),new THREE.MeshBasicMaterial({color:0xffc56f}));root.add(sun);sun.add(new THREE.Mesh(new THREE.SphereGeometry(2.12,64,48),new THREE.MeshBasicMaterial({color:0xffa04a,transparent:true,opacity:.12,side:THREE.BackSide})));
-  const positions=[[-5.5,0,1],[-3,.2,-1],[0,0,0],[3.5,0,-1],[6.4,0,0],[9.5,0,-1]];['mercury','venus','earth','mars','jupiter','saturn'].forEach((id,i)=>{const b=byId(id),m=planet(b,[.24,.43,.48,.36,1,.83][i],positions[i]);if(id==='saturn'){const ring=new THREE.Mesh(new THREE.RingGeometry(1.08,1.72,128),new THREE.MeshStandardMaterial({color:0xd2bb92,side:THREE.DoubleSide,transparent:true,opacity:.75}));ring.rotation.x=Math.PI/2.35;m.add(ring);}const orbit=new THREE.Mesh(new THREE.TorusGeometry(Math.abs(positions[i][0])+1.4,.009,6,160),new THREE.MeshBasicMaterial({color:0x78b9d1,transparent:true,opacity:.18}));orbit.rotation.x=Math.PI/2;root.add(orbit);});
- }else{
-  const world=new THREE.Mesh(new THREE.SphereGeometry(4.05,160,120),new THREE.MeshStandardMaterial({map:texture(body),roughness:.97}));world.position.set(0,-4.35,0);root.add(world);
-  const atmo=new THREE.Mesh(new THREE.SphereGeometry(4.3,96,72),new THREE.MeshBasicMaterial({color:body.colors[2],transparent:true,opacity:body.atmosphere?.16:.04,side:THREE.BackSide,depthWrite:false}));atmo.position.copy(world.position);root.add(atmo);
-  const pad=new THREE.Group();pad.position.set(0,-.2,0);root.add(pad);const ring=new THREE.Mesh(new THREE.RingGeometry(.7,.84,96),new THREE.MeshBasicMaterial({color:0x85efff,side:THREE.DoubleSide,transparent:true,opacity:.95}));ring.rotation.x=-Math.PI/2;pad.add(ring);
-  for(let i=0;i<4;i++){const line=new THREE.Mesh(new THREE.BoxGeometry(.38,.012,.02),new THREE.MeshBasicMaterial({color:0x85efff}));line.position.set(i<2?(i===0?-.55:.55):0,.01,i>=2?(i===2?-.55:.55):0);if(i>=2)line.rotation.y=Math.PI/2;pad.add(line);}
-  lander=new THREE.Group();const alloy=new THREE.MeshStandardMaterial({color:0xd8e2eb,metalness:.78,roughness:.22}),dark=new THREE.MeshStandardMaterial({color:0x1a2c3d,metalness:.65,roughness:.3}),gold=new THREE.MeshStandardMaterial({color:0xe5b66e,metalness:.8,roughness:.22}),glass=new THREE.MeshPhysicalMaterial({color:0x54d9ff,emissive:0x0b3c58,metalness:.45,roughness:.12,clearcoat:1});
-  const add=(geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);lander.add(o);return o;};
-  add(new THREE.CylinderGeometry(.42,.55,.78,12),alloy,0,0,0);add(new THREE.ConeGeometry(.43,.58,12),gold,0,.65,0);add(new THREE.CylinderGeometry(.56,.56,.13,16),dark,0,-.26,0);add(new THREE.SphereGeometry(.19,32,24),glass,0,.12,.48);
-  for(let i=0;i<4;i++){const a=i*Math.PI/2,xx=Math.cos(a),zz=Math.sin(a);add(new THREE.CylinderGeometry(.035,.05,.82,10),gold,xx*.52,-.62,zz*.52,zz*.55,0,-xx*.55);add(new THREE.BoxGeometry(.34,.07,.23),dark,xx*.86,-1.02,zz*.86,0,a,0);}
-  add(new THREE.CylinderGeometry(.2,.31,.32,16),dark,0,-.53,0);add(new THREE.TorusGeometry(.26,.035,10,32),gold,0,-.67,0,Math.PI/2);
-  add(new THREE.CylinderGeometry(.014,.014,.5,8),gold,0,.98,-.3);add(new THREE.CylinderGeometry(.13,.13,.035,32),alloy,0,1.22,-.3,Math.PI/2.5);
-  for(let side of [-1,1]){const panel=new THREE.Group();panel.position.set(side*.78,.1,0);lander.add(panel);panel.add(new THREE.Mesh(new THREE.BoxGeometry(.98,.035,.7),gold));panel.add(new THREE.Mesh(new THREE.BoxGeometry(.9,.025,.62),new THREE.MeshStandardMaterial({color:0x123e6b,metalness:.65,roughness:.25,emissive:0x071a32})));for(let k=-2;k<=2;k++){const bar=new THREE.Mesh(new THREE.BoxGeometry(.018,.045,.64),gold);bar.position.x=k*.18;panel.add(bar);}for(let k=-1;k<=1;k++){const bar=new THREE.Mesh(new THREE.BoxGeometry(.91,.045,.018),gold);bar.position.z=k*.2;panel.add(bar);}panel.rotation.z=side*.08;}
-  flame=new THREE.Mesh(new THREE.ConeGeometry(.23,1.7,24),new THREE.MeshBasicMaterial({color:0x65e7ff,transparent:true,opacity:.88,blending:THREE.AdditiveBlending,depthWrite:false}));flame.rotation.x=Math.PI;flame.position.y=-1.42;flame.visible=false;lander.add(flame);
-  coreFlame=new THREE.Mesh(new THREE.ConeGeometry(.11,1.2,20),new THREE.MeshBasicMaterial({color:0xffd18b,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}));coreFlame.rotation.x=Math.PI;coreFlame.position.y=-1.5;coreFlame.visible=false;lander.add(coreFlame);
-  const light=new THREE.PointLight(0x52dfff,0,10);light.position.y=-1.35;lander.add(light);lander.userData.engineLight=light;lander.position.set(0,7.5,0);root.add(lander);
-  // Instrumented lander details: fuel pods, struts, antenna dish and navigation beacons.
-  for(const side of [-1,1]){
-   const pod=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.62,16),gold);pod.position.set(side*.48,-.02,.18);lander.add(pod);
-   const collar=new THREE.Mesh(new THREE.TorusGeometry(.112,.018,8,24),alloy);collar.rotation.x=Math.PI/2;collar.position.set(side*.48,.2,.18);lander.add(collar);
-   const brace=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.82,8),alloy);brace.position.set(side*.3,-.38,-.22);brace.rotation.z=side*.48;lander.add(brace);
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));
+ renderer.setSize(el.clientWidth,el.clientHeight);
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.18;
+ el.appendChild(renderer.domElement);
+ const scene=new THREE.Scene();
+ scene.fog=new THREE.FogExp2(0x07121e,system?.0018:.012);
+ const camera=new THREE.PerspectiveCamera(system?38:36,el.clientWidth/el.clientHeight,.1,1800);
+ camera.position.set(0,system?7:4,system?28:14);
+ const hemi=new THREE.HemisphereLight(0xc9eaff,0x382a26,system?1.45:1.75);scene.add(hemi);
+ const key=new THREE.PointLight(0xffdfbd,system?360:250,260);key.position.set(-12,17,15);scene.add(key);
+ const rim=new THREE.DirectionalLight(0x68dfff,2.1);rim.position.set(9,8,-12);scene.add(rim);
+ const fill=new THREE.DirectionalLight(0xffb875,.45);fill.position.set(-8,-2,7);scene.add(fill);
+ const starGeo=new THREE.BufferGeometry(),starPositions=[];
+ for(let i=0;i<4200;i++){const r=50+Math.random()*180,a=Math.random()*Math.PI*2,z=Math.random()*2-1;starPositions.push(r*Math.sqrt(1-z*z)*Math.cos(a),r*z,r*Math.sqrt(1-z*z)*Math.sin(a));}
+ starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));
+ scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xd9f4ff,size:.12,transparent:true,opacity:.88,sizeAttenuation:true})));
+ const root=new THREE.Group();scene.add(root);
+ let lander=null,flame=null,coreFlame=null,dust=null,engineLight=null,clock=0;
+ const animated=[];
+ function texture(b){
+  const c=document.createElement('canvas');c.width=c.height=1024;const ctx=c.getContext('2d');
+  const base=ctx.createRadialGradient(320,270,30,510,520,760);base.addColorStop(0,b.colors[2]);base.addColorStop(.48,b.colors[0]);base.addColorStop(1,b.colors[1]);ctx.fillStyle=base;ctx.fillRect(0,0,1024,1024);
+  let seed=b.id.length*7919;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  for(let i=0;i<26000;i++){ctx.fillStyle=rand()>.5?b.colors[1]+'20':b.colors[2]+'18';ctx.beginPath();ctx.arc(rand()*1024,rand()*1024,rand()*2.2+.25,0,Math.PI*2);ctx.fill();}
+  for(let i=0;i<210;i++){
+   const x=rand()*1024,y=rand()*1024,r=5+rand()*44;
+   const g=ctx.createRadialGradient(x-r*.2,y-r*.25,r*.05,x,y,r);
+   g.addColorStop(0,'#080d16aa');g.addColorStop(.58,b.colors[1]+'55');g.addColorStop(.78,b.colors[2]+'a0');g.addColorStop(.9,b.colors[1]+'45');g.addColorStop(1,b.colors[1]+'00');
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
   }
-  const dish=new THREE.Mesh(new THREE.SphereGeometry(.16,24,12,0,Math.PI*2,0,Math.PI/2),alloy);dish.position.set(.22,1.02,-.32);dish.rotation.x=-.35;lander.add(dish);
-  const beacon=new THREE.Mesh(new THREE.SphereGeometry(.055,16,12),new THREE.MeshBasicMaterial({color:0x8fffe8}));beacon.position.set(0,.48,.57);lander.add(beacon);
-  const beaconLight=new THREE.PointLight(0x66ffe0,1.8,3);beaconLight.position.copy(beacon.position);lander.add(beaconLight);
-  // Layered landing target and scattered terrain give the descent a readable scale.
-  const padOuter=new THREE.Mesh(new THREE.RingGeometry(1.02,1.08,128),new THREE.MeshBasicMaterial({color:0xffb36b,side:THREE.DoubleSide,transparent:true,opacity:.8}));padOuter.rotation.x=-Math.PI/2;padOuter.position.y=-.185;root.add(padOuter);
-  const padInner=new THREE.Mesh(new THREE.RingGeometry(.38,.405,96),new THREE.MeshBasicMaterial({color:0x8fffe8,side:THREE.DoubleSide,transparent:true,opacity:.9}));padInner.rotation.x=-Math.PI/2;padInner.position.y=-.18;root.add(padInner);
-  const terrain=new THREE.Group();root.add(terrain);
-  for(let i=0;i<44;i++){
-   const angle=i*2.399963,dist=2.1+(i%7)*.48;
-   const size=.07+(i%5)*.035;
-   const rock=new THREE.Mesh(new THREE.IcosahedronGeometry(size,1),new THREE.MeshStandardMaterial({color:i%3===0?0x8e6652:0x65534a,roughness:1,flatShading:true}));
-   rock.position.set(Math.cos(angle)*dist,-.23+(i%4)*.012,Math.sin(angle)*dist);
-   rock.scale.set(1+(i%3)*.25,.55+(i%4)*.12,.8+(i%2)*.3);terrain.add(rock);
-  }
-  const horizonBeacon=new THREE.Group();horizonBeacon.position.set(-3.5,.15,-1.2);root.add(horizonBeacon);
-  const beaconPole=new THREE.Mesh(new THREE.CylinderGeometry(.018,.03,1.2,8),gold);beaconPole.position.y=.6;horizonBeacon.add(beaconPole);
-  const beaconLamp=new THREE.Mesh(new THREE.SphereGeometry(.075,16,12),new THREE.MeshBasicMaterial({color:0xffb36b}));beaconLamp.position.y=1.23;horizonBeacon.add(beaconLamp);
-  const beaconGlow=new THREE.PointLight(0xffa95e,2,4);beaconGlow.position.y=1.2;horizonBeacon.add(beaconGlow);
-  const dg=new THREE.BufferGeometry(),dp=new Float32Array(480*3);for(let i=0;i<480;i++){dp[i*3]=(Math.random()-.5)*10;dp[i*3+1]=-1+Math.random()*3;dp[i*3+2]=(Math.random()-.5)*8;}dg.setAttribute('position',new THREE.BufferAttribute(dp,3));dust=new THREE.Points(dg,new THREE.PointsMaterial({color:body.colors[2],size:.035,transparent:true,opacity:.2,depthWrite:false}));root.add(dust);camera.position.set(7.3,3.7,13.7);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
  }
- const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.05;controls.enablePan=false;controls.minDistance=system?7:8;controls.maxDistance=system?42:22;if(!system)controls.target.set(0,1,0);
- const resize=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);});resize.observe(el);let raf;
- const animate=()=>{raf=requestAnimationFrame(animate);clock+=.016;animated.forEach(o=>o.rotation.y+=.0008);if(lander){lander.rotation.y=Math.sin(clock*.35)*.025;lander.rotation.z=Math.sin(clock*.6)*.008;}if(flame){flame.scale.set(.9+Math.sin(clock*13)*.08,.7+Math.random()*.45,.9);coreFlame.visible=flame.visible;coreFlame.scale.y=.75+Math.random()*.5;lander.userData.engineLight.intensity=flame.visible?3.5:0;}if(dust)dust.rotation.y+=.0003;controls.update();renderer.render(scene,camera);};animate();
- return{update(state){if(lander){const r=Math.max(0,Math.min(1,state.altitude/12000));lander.position.y=.35+Math.pow(r,.42)*7.2;flame.visible=state.throttle>0&&state.status==='running';if(dust)dust.material.opacity=state.altitude<1600?.5:state.altitude<4500?.22:.08;}},destroy(){cancelAnimationFrame(raf);resize.disconnect();controls.dispose();renderer.dispose();renderer.domElement.remove();}};
+ function makePlanet(b,r,pos){
+  const mesh=new THREE.Mesh(new THREE.SphereGeometry(r,96,72),new THREE.MeshStandardMaterial({map:texture(b),roughness:.92,metalness:.015}));
+  mesh.position.set(...pos);root.add(mesh);animated.push(mesh);
+  const halo=new THREE.Mesh(new THREE.SphereGeometry(r*1.045,64,48),new THREE.MeshBasicMaterial({color:b.colors[2],transparent:true,opacity:.055,side:THREE.BackSide,depthWrite:false}));mesh.add(halo);
+  return mesh;
+ }
+ if(system){
+  const sun=new THREE.Mesh(new THREE.SphereGeometry(1.75,96,72),new THREE.MeshBasicMaterial({color:0xffc66e}));root.add(sun);
+  const corona=new THREE.Mesh(new THREE.SphereGeometry(2.15,64,48),new THREE.MeshBasicMaterial({color:0xffa04a,transparent:true,opacity:.13,side:THREE.BackSide}));sun.add(corona);
+  const ids=['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'];
+  const distances=[3.5,5.2,7.2,9.3,12.4,15.7,18.6,21.5],sizes=[.23,.38,.42,.32,.94,.78,.62,.6];
+  ids.forEach((id,i)=>{
+   const b=byId(id),x=distances[i],z=i%2?-.7:.7,m=makePlanet(b,sizes[i],[x*.92,Math.sin(i*.7)*.35,z]);
+   const orbit=new THREE.Mesh(new THREE.TorusGeometry(x*.92,.008,5,180),new THREE.MeshBasicMaterial({color:0x79c6d1,transparent:true,opacity:.2}));orbit.rotation.x=Math.PI/2;root.add(orbit);
+   if(id==='saturn'||id==='uranus'){
+    const ring=new THREE.Mesh(new THREE.RingGeometry(sizes[i]*1.25,sizes[i]*2.05,128),new THREE.MeshStandardMaterial({color:id==='saturn'?0xd7c39e:0x80b9bb,side:THREE.DoubleSide,transparent:true,opacity:.68,roughness:.85}));
+    ring.rotation.x=Math.PI/2.35;ring.rotation.y=id==='uranus'?.35:0;m.add(ring);
+   }
+   if(id==='earth'){
+    const cloud=new THREE.Mesh(new THREE.SphereGeometry(sizes[i]*1.012,48,36),new THREE.MeshStandardMaterial({color:0xd8f4f2,transparent:true,opacity:.12,roughness:1}));m.add(cloud);
+   }
+  });
+  camera.position.set(0,7,29);
+ }else{
+  const surfaceGeo=new THREE.SphereGeometry(4.12,180,132),pos=surfaceGeo.attributes.position;
+  for(let i=0;i<pos.count;i++){
+   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+   const n=Math.sin(x*3.1+z*2.7)*Math.cos(y*4.4-z*1.8)+Math.sin(z*7.2+y*2.1)*.24;
+   const factor=1+n*.009;pos.setXYZ(i,x*factor,y*factor,z*factor);
+  }
+  surfaceGeo.computeVertexNormals();
+  const world=new THREE.Mesh(surfaceGeo,new THREE.MeshStandardMaterial({map:texture(body),roughness:.98}));world.position.set(0,-4.52,0);root.add(world);
+  const atmo=new THREE.Mesh(new THREE.SphereGeometry(4.38,112,80),new THREE.MeshBasicMaterial({color:body.colors[2],transparent:true,opacity:body.atmosphere?.15:.035,side:THREE.BackSide,depthWrite:false}));atmo.position.copy(world.position);root.add(atmo);
+  if(body.atmosphere){
+   const haze=new THREE.Mesh(new THREE.SphereGeometry(4.55,96,64),new THREE.MeshBasicMaterial({color:body.colors[2],transparent:true,opacity:.045,side:THREE.BackSide,depthWrite:false}));haze.position.copy(world.position);root.add(haze);
+  }
+  const pad=new THREE.Group();pad.position.set(0,-.34,0);root.add(pad);
+  const padRing=new THREE.Mesh(new THREE.RingGeometry(.72,.86,128),new THREE.MeshBasicMaterial({color:0x8cf5ed,side:THREE.DoubleSide,transparent:true,opacity:.9}));padRing.rotation.x=-Math.PI/2;pad.add(padRing);
+  const padInner=new THREE.Mesh(new THREE.RingGeometry(.36,.39,96),new THREE.MeshBasicMaterial({color:0xffb86f,side:THREE.DoubleSide,transparent:true,opacity:.85}));padInner.rotation.x=-Math.PI/2;pad.add(padInner);
+  for(let i=0;i<4;i++){const a=i*Math.PI/2,line=new THREE.Mesh(new THREE.BoxGeometry(.4,.012,.025),new THREE.MeshBasicMaterial({color:0x9cf7ed}));line.position.set(Math.cos(a)*.56,.012,Math.sin(a)*.56);line.rotation.y=-a;pad.add(line);}
+  lander=new THREE.Group();root.add(lander);
+  const alloy=new THREE.MeshStandardMaterial({color:0xd9e4e6,metalness:.78,roughness:.25});
+  const dark=new THREE.MeshStandardMaterial({color:0x1b2b35,metalness:.68,roughness:.32});
+  const gold=new THREE.MeshStandardMaterial({color:0xdcae6e,metalness:.82,roughness:.25});
+  const foil=new THREE.MeshStandardMaterial({color:0xb38a5a,metalness:.72,roughness:.4});
+  const glass=new THREE.MeshPhysicalMaterial({color:0x64d9e8,emissive:0x0b3542,metalness:.38,roughness:.12,clearcoat:1,clearcoatRoughness:.08});
+  const add=(geo,mat,x,y,z,rx=0,ry=0,rz=0,parent=lander)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);parent.add(o);return o;};
+  // Octagonal crew / instrument body, thermal deck and upper capsule.
+  add(new THREE.CylinderGeometry(.48,.58,.82,12),alloy,0,0,0);
+  add(new THREE.CylinderGeometry(.6,.6,.11,16),dark,0,-.35,0);
+  add(new THREE.CylinderGeometry(.53,.53,.075,16),gold,0,.43,0);
+  add(new THREE.ConeGeometry(.43,.58,12),foil,0,.76,0);
+  add(new THREE.SphereGeometry(.23,32,24),glass,0,.12,.49);
+  add(new THREE.BoxGeometry(.26,.22,.035),dark,0,.1,.69);
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;const rib=add(new THREE.BoxGeometry(.035,.72,.035),gold,Math.cos(a)*.49,0,Math.sin(a)*.49);rib.rotation.y=-a;}
+  // Four deployable landing legs with struts, hinges and broad footpads.
+  for(let i=0;i<4;i++){
+   const a=i*Math.PI/2,x=Math.cos(a),z=Math.sin(a),leg=new THREE.Group();leg.position.set(x*.34,-.32,z*.34);leg.rotation.y=-a;lander.add(leg);
+   add(new THREE.CylinderGeometry(.035,.05,.92,10),alloy,0,-.43,.34,.28,0,0,leg);
+   add(new THREE.CylinderGeometry(.018,.018,.5,8),gold,0,-.34,.22,.65,0,0,leg);
+   add(new THREE.SphereGeometry(.085,16,12),gold,0,-.04,0,0,0,0,leg);
+   add(new THREE.BoxGeometry(.34,.075,.22),dark,0,-.91,.54,0,0,0,leg);
+   add(new THREE.BoxGeometry(.3,.018,.19),gold,0,-.865,.54,0,0,0,leg);
+  }
+  // Twin deployable solar wings with individually visible cell separators.
+  for(const side of [-1,1]){
+   const wing=new THREE.Group();wing.position.set(side*.67,.12,-.04);wing.rotation.z=side*.035;lander.add(wing);
+   add(new THREE.BoxGeometry(1.08,.045,.78),gold,side*.56,0,0,0,0,0,wing);
+   add(new THREE.BoxGeometry(1.0,.025,.7),new THREE.MeshStandardMaterial({color:0x123c60,metalness:.6,roughness:.3,emissive:0x071a2a}),side*.56,.028,0,0,0,0,wing);
+   for(let k=0;k<6;k++)add(new THREE.BoxGeometry(.012,.05,.7),alloy,side*(.12+k*.17),.04,0,0,0,0,wing);
+   for(let k=0;k<4;k++)add(new THREE.BoxGeometry(1,.05,.012),gold,side*.56,.04,-.27+k*.18,0,0,0,wing);
+   add(new THREE.CylinderGeometry(.025,.025,.48,10),alloy,side*.1,.28,0,0,0,Math.PI/2,wing);
+  }
+  // Antenna mast, dish, nav lights and underside engine bell.
+  add(new THREE.CylinderGeometry(.018,.018,.65,8),gold,.22,1.22,-.28);
+  const dish=add(new THREE.SphereGeometry(.2,28,14,0,Math.PI*2,0,Math.PI/2),alloy,.22,1.48,-.28);dish.rotation.x=-.3;
+  add(new THREE.CylinderGeometry(.17,.28,.32,20),dark,0,-.58,0);
+  add(new THREE.CylinderGeometry(.23,.31,.16,24),gold,0,-.77,0);
+  add(new THREE.TorusGeometry(.22,.025,10,32),alloy,0,-.68,0,Math.PI/2);
+  const beacon=add(new THREE.SphereGeometry(.055,18,14),new THREE.MeshBasicMaterial({color:0x8fffe8}),0,.42,.57);
+  const beaconLight=new THREE.PointLight(0x66ffe0,1.5,3);beaconLight.position.copy(beacon.position);lander.add(beaconLight);
+  const navRed=add(new THREE.SphereGeometry(.045,16,12),new THREE.MeshBasicMaterial({color:0xff6d65}),-.82,.1,0);
+  const navGreen=add(new THREE.SphereGeometry(.045,16,12),new THREE.MeshBasicMaterial({color:0x79ffad}),.82,.1,0);
+  const navLight=new THREE.PointLight(0x7affad,.65,2);navLight.position.copy(navGreen.position);lander.add(navLight);
+  flame=new THREE.Mesh(new THREE.ConeGeometry(.24,1.8,28),new THREE.MeshBasicMaterial({color:0x65e7ff,transparent:true,opacity:.82,blending:THREE.AdditiveBlending,depthWrite:false}));flame.rotation.x=Math.PI;flame.position.y=-1.52;flame.visible=false;lander.add(flame);
+  coreFlame=new THREE.Mesh(new THREE.ConeGeometry(.105,1.25,24),new THREE.MeshBasicMaterial({color:0xffd18b,transparent:true,opacity:.96,blending:THREE.AdditiveBlending,depthWrite:false}));coreFlame.rotation.x=Math.PI;coreFlame.position.y=-1.58;coreFlame.visible=false;lander.add(coreFlame);
+  engineLight=new THREE.PointLight(0x57dfff,0,12);engineLight.position.y=-1.45;lander.add(engineLight);
+  lander.position.set(0,7.8,0);
+  // Surface scatter: angular boulders, small impact craters and distant marker.
+  const terrain=new THREE.Group();root.add(terrain);
+  for(let i=0;i<110;i++){
+   const a=i*2.399963,dist=2.1+(i%13)*.38,size=.045+(i%7)*.024;
+   const rock=new THREE.Mesh(new THREE.IcosahedronGeometry(size,i%4===0?1:0),new THREE.MeshStandardMaterial({color:i%4===0?0x9b7058:i%3===0?0x6d625a:0x554b45,roughness:1,flatShading:true}));
+   rock.position.set(Math.cos(a)*dist,-.34+(i%4)*.009,Math.sin(a)*dist);
+   rock.scale.set(1+(i%3)*.25,.48+(i%5)*.12,.8+(i%2)*.28);terrain.add(rock);
+  }
+  for(let i=0;i<9;i++){
+   const a=i*2.1,dist=2.7+(i%3)*.5,r=.16+(i%4)*.07;
+   const crater=new THREE.Mesh(new THREE.TorusGeometry(r,.025,8,36),new THREE.MeshStandardMaterial({color:0x403b39,roughness:1,transparent:true,opacity:.72}));crater.rotation.x=Math.PI/2;crater.position.set(Math.cos(a)*dist,-.335,Math.sin(a)*dist);terrain.add(crater);
+  }
+  const marker=new THREE.Group();marker.position.set(-3.7,-.3,-1.7);root.add(marker);
+  add(new THREE.CylinderGeometry(.018,.03,1.15,8),gold,0,.57,0,0,0,0,marker);
+  add(new THREE.SphereGeometry(.075,16,12),new THREE.MeshBasicMaterial({color:0xffb36b}),0,1.17,0,0,0,0,marker);
+  const markerGlow=new THREE.PointLight(0xffa95e,1.7,4);markerGlow.position.y=1.15;marker.add(markerGlow);
+  const dg=new THREE.BufferGeometry(),dp=new Float32Array(720*3);
+  for(let i=0;i<720;i++){dp[i*3]=(Math.random()-.5)*12;dp[i*3+1]=-1+Math.random()*4;dp[i*3+2]=(Math.random()-.5)*9;}
+  dg.setAttribute('position',new THREE.BufferAttribute(dp,3));dust=new THREE.Points(dg,new THREE.PointsMaterial({color:body.colors[2],size:.025,transparent:true,opacity:.16,depthWrite:false}));root.add(dust);
+  camera.position.set(7.1,4.2,14.4);
+ }
+ const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.055;controls.enablePan=false;controls.minDistance=system?11:8;controls.maxDistance=system?48:22;
+ if(!system)controls.target.set(0,1,0);
+ const resize=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);});resize.observe(el);
+ let raf=0,disposed=false;
+ const animate=()=>{if(disposed)return;raf=requestAnimationFrame(animate);clock+=.016;animated.forEach(o=>o.rotation.y+=.00055);if(lander){lander.rotation.y=Math.sin(clock*.34)*.025;lander.rotation.z+=0;}
+  if(flame){flame.scale.set(.9+Math.sin(clock*13)*.09,.72+Math.random()*.42,.9);coreFlame.visible=flame.visible;coreFlame.scale.y=.8+Math.random()*.5;if(engineLight)engineLight.intensity=flame.visible?4.2:0;}
+  if(dust)dust.rotation.y+=.00022;controls.update();renderer.render(scene,camera);
+ };animate();
+ return{
+  update(state){
+   if(!lander)return;
+   const altitudeRatio=THREE.MathUtils.clamp(state.altitude/12000,0,1);
+   lander.position.y=.35+Math.pow(altitudeRatio,.44)*7.45;
+   lander.position.x=THREE.MathUtils.clamp((state.x||0)/2600,-4.8,4.8);
+   lander.rotation.z=-state.pitch*.72+Math.sin(clock*.34)*.008;
+   lander.rotation.x=Math.sin(clock*.25)*.008;
+   const active=state.throttle>0&&state.status==='running';
+   flame.visible=active;coreFlame.visible=active;
+   if(dust)dust.material.opacity=state.altitude<1600?.48:state.altitude<4500?.22:.1;
+  },
+  destroy(){disposed=true;cancelAnimationFrame(raf);resize.disconnect();controls.dispose();renderer.dispose();renderer.domElement.remove();starGeo.dispose();}
+ };
 }
-
 const WORLD_TK={
 mercury:['Merkuriý','Daşly planeta','Howasyz, kraterli dünýä; gündiz bilen gijäniň temperaturasy örän tapawutlanýar.'],
 venus:['Wenera','Daşly planeta','Kömürturşy gazdan ybarat gür atmosfera, güýçli basyş we ýokary temperatura.'],
