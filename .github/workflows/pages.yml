@@ -1,4 +1,4 @@
-name: Deploy ORBITAL to GitHub Pages
+name: Test and deploy ORBITAL
 on:
   push:
     branches: [main]
@@ -11,7 +11,17 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm run check
   deploy:
+    needs: test
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
