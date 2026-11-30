@@ -7,7 +7,7 @@ function initScene(el,mode='system'){
  let renderer;
  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});}catch{return null;}
  const system=mode==='system',hero=!system&&mode.hero===true,body=system?null:mode.body;
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,hero?1.5:1.8));
  renderer.setSize(el.clientWidth,el.clientHeight);
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -150,8 +150,8 @@ function initScene(el,mode='system'){
   dg.setAttribute('position',new THREE.BufferAttribute(dp,3));dust=new THREE.Points(dg,new THREE.PointsMaterial({color:body.colors[2],size:.025,transparent:true,opacity:.16,depthWrite:false}));root.add(dust);
   camera.position.set(hero?8.2:7.1,hero?4.7:4.2,hero?12.8:14.4);
  }
- const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.055;controls.enablePan=false;controls.minDistance=system?11:8;controls.maxDistance=system?48:22;
- if(!system)controls.target.set(0,1,0);
+ const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.055;controls.enablePan=false;controls.minDistance=system?11:hero?7:8;controls.maxDistance=system?48:hero?24:22;
+ if(!system)controls.target.set(0,hero?1.5:1,0);
  const resize=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);});resize.observe(el);
  let raf=0,disposed=false;
  const animate=()=>{if(disposed)return;raf=requestAnimationFrame(animate);clock+=.016;animated.forEach(o=>o.rotation.y+=.00055);if(lander){lander.rotation.y=Math.sin(clock*.34)*.025;lander.rotation.z+=0;}
