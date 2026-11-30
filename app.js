@@ -125,8 +125,8 @@ function applyLanguage(lang){
  set('#physics .eyebrow',t.physics[0]);set('#physics h2',t.physics[1],true);set('#physics .section-lede',t.physics[2]);document.querySelectorAll('.lesson').forEach((n,i)=>{const k=3+i*3;n.querySelector('span').textContent='0'+(i+1)+' / '+t.physics[k];n.querySelector('h3').textContent=t.physics[k+1];n.querySelector('p').textContent=t.physics[k+2];});
  set('#missions .eyebrow',t.mission[0]);set('#missions h2',t.mission[1],true);set('#missions .mission-card p:not(.eyebrow)',t.mission[2]);set('#mars-mission',t.mission[3]);set('.mission-graphic span',currentLanguage==='tk'?'SALGYLANDYRYŞ GONUŞ ZOLAGY':'REFERENCE LANDING ZONE');
  set('#method .eyebrow',t.method[0]);set('#method h2',t.method[1]);set('#method .section-lede',t.method[2]);document.querySelectorAll('.method-grid h3,.method-grid p').forEach((n,i)=>{if(t.method[i+3])n.textContent=t.method[i+3];});
- set('.text-link',currentLanguage==='tk'?'Planetalar atlasyna geç ↗':'Explore planetary atlas ↗');set('.display-top span:last-child',currentLanguage==='tk'?'UÇUŞ ÝAGDAÝY':'FLIGHT STATUS');
- const sw=$('language-switch');sw.setAttribute('aria-checked',String(currentLanguage==='en'));sw.setAttribute('aria-label',currentLanguage==='en'?'Switch to Turkmen':'Switch to English');sw.querySelector('.tm').classList.toggle('active',currentLanguage==='tk');sw.querySelector('.en').classList.toggle('active',currentLanguage==='en');renderLanguageWorlds();
+ set('.text-link',currentLanguage==='tk'?'Planetalar atlasyna geç ↗':'Explore planetary atlas ↗');set('.label-two',currentLanguage==='tk'?'GÜN ULGAMY':'SOLAR SYSTEM');
+ const sw=$('language-switch');sw.setAttribute('aria-checked',String(currentLanguage==='en'));sw.setAttribute('aria-label',currentLanguage==='en'?'Switch to Turkmen':'Switch to English');sw.querySelector('.tm').classList.toggle('active',currentLanguage==='tk');sw.querySelector('.en').classList.toggle('active',currentLanguage==='en');renderLanguageWorlds();updateTelemetry();
 }
 $('language-switch').addEventListener('click',()=>applyLanguage(currentLanguage==='tk'?'en':'tk'));
 
