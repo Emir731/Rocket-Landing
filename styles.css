@@ -259,3 +259,215 @@ footer{border-top:1px solid #2b4559;background:#06101a}
 @media(max-width:1050px){.topbar{grid-template-columns:auto auto 1fr auto}.topbar nav{gap:12px}.system-status{display:none}}
 @media(max-width:760px){.topbar{display:flex;gap:12px;padding-inline:14px;height:64px}.brand{margin-right:auto}.language-switch{order:2;flex:0 0 92px}.top-actions{order:3;gap:10px}.topbar nav{top:63px}.hero{min-height:760px}.hero-visual{inset:280px -22% 45px -5%;opacity:.62}.hero-copy{z-index:3}.hero h1{font-size:clamp(66px,15vw,100px)}.section{padding:76px 18px}.lander-canvas{height:clamp(330px,100vw,470px)}}
 @media(max-width:380px){.brand{font-size:12px;letter-spacing:.16em}.topbar{gap:7px;padding-inline:10px}.language-switch{transform:scale(.92);transform-origin:right center;margin-left:-4px}.launch-link{padding:9px 10px;font-size:10px}}
+
+
+/* ORBITAL / mission-control redesign — 2026 */
+:root{
+ --bg:#080e16;--line:#294252;--text:#f0f3ed;--muted:#9aa9ad;
+ --ice:#72e4df;--amber:#ffb36b;--violet:#a5a1ff;--green:#9be5b5;
+ --sans:'Manrope',sans-serif;--mono:'DM Mono',monospace;
+}
+body{
+ background:#080e16;
+ background-image:radial-gradient(ellipse at 82% 8%,#1a4b5630,transparent 34%),radial-gradient(ellipse at 4% 46%,#5c35221d,transparent 35%);
+}
+.topbar{
+ height:76px;grid-template-columns:auto auto minmax(0,1fr) auto;
+ padding-inline:clamp(18px,4.8vw,82px);gap:clamp(15px,2.2vw,36px);
+ background:rgba(7,14,22,.94);border-bottom:1px solid #34515d;
+}
+.brand{font-size:14px;letter-spacing:.26em}
+.brand-mark{
+ width:36px;height:36px;border-radius:50%;border:1px solid #65d9d3;
+ color:#8af1e9;background:radial-gradient(circle,#173b42,#091820 70%);
+ box-shadow:0 0 0 5px #6be2d20b,0 0 24px #6be2d222;
+}
+.topbar nav{justify-self:center;gap:clamp(12px,2vw,32px);font-size:9px}
+.topbar nav a{position:relative;padding:9px 0;transition:color .2s}
+.topbar nav a:after{content:"";position:absolute;left:0;right:100%;bottom:0;height:1px;background:var(--ice);transition:right .25s}
+.topbar nav a:hover:after{right:0}
+.top-actions{gap:17px}
+.launch-link{border-radius:3px;background:var(--amber);color:#1a140e;padding:12px 17px;letter-spacing:.03em}
+.launch-link:hover{background:#ffd0a1;transform:translateY(-1px)}
+/* Two-position language rocker, inspired by the supplied enable/disable motion */
+.language-switch{
+ isolation:isolate;position:relative;width:104px;height:42px;padding:4px;
+ display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:0;
+ border:1px solid #426572;border-radius:8px;background:#091923;
+ color:#89a4ac;cursor:pointer;font:10px var(--mono);letter-spacing:.12em;
+ box-shadow:inset 0 2px 7px #0009,0 4px 18px #0004;
+ transition:border-color .25s,box-shadow .25s,background .25s;
+}
+.language-switch:before{
+ content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);
+ border-radius:5px;background:linear-gradient(145deg,#a7f4e8,#57c8c9);
+ box-shadow:0 0 16px #68e3d866,inset 0 1px #ffffffa8;
+ transform:translateX(0);transition:transform .42s cubic-bezier(.2,.85,.25,1.25),background .3s;
+ z-index:-1;
+}
+.language-switch[aria-checked="true"]:before{
+ transform:translateX(100%);background:linear-gradient(145deg,#ffe0b7,#e99b54);
+ box-shadow:0 0 16px #f4ad6380,inset 0 1px #ffffffa8;
+}
+.language-switch .language-option{display:grid;place-items:center;width:auto;height:100%;font-weight:800;transition:color .22s,transform .22s}
+.language-switch .language-option.active{color:#07151a;transform:scale(1.06)}
+.language-switch[aria-checked="true"] .tm{color:#78949d}
+.language-switch[aria-checked="true"] .en{color:#20170e}
+.language-knob{display:none}
+.language-switch:hover{border-color:#8ce9e4;box-shadow:0 0 0 3px #69ded41a,0 0 25px #65dcd42b}
+.language-switch:active:before{filter:brightness(1.08);transform:scale(.94)}
+.language-switch[aria-checked="true"]:active:before{transform:translateX(100%) scale(.94)}
+.hero{
+ min-height:min(850px,calc(100svh - 76px));padding-top:88px;padding-bottom:100px;
+ background:radial-gradient(ellipse at 76% 48%,#23677725,transparent 42%),linear-gradient(115deg,#080e16 0%,#0b1821 60%,#0b121b 100%);
+}
+.hero-grid{background-size:74px 74px;opacity:.2;mask-image:linear-gradient(90deg,#000,transparent 95%)}
+.hero-copy{max-width:670px}
+.hero .eyebrow{font-size:9px;letter-spacing:.17em;color:#83eee4}
+.hero h1{font-size:clamp(76px,11.2vw,158px);font-weight:800;letter-spacing:-.095em;line-height:.8}
+.hero h1 span{color:#ffb36b;text-shadow:0 0 55px #ffad6540}
+.hero-lede{max-width:490px;font-size:14px;line-height:2;color:#a8b7b9}
+.btn{border-radius:3px;letter-spacing:.02em;min-height:48px}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#20150c}
+.btn.primary:hover{background:#ffd0a3;border-color:#ffd0a3}
+.btn.secondary{background:#101e29;border-color:#385462}
+.hero-stats{gap:0;margin-top:70px;border-top:1px solid #294450;padding-top:20px;max-width:460px}
+.hero-stats div{min-width:130px;padding-right:24px;margin-right:24px;border-right:1px solid #294450}
+.hero-stats div:last-child{border:0}
+.hero-stats strong{font-size:22px;color:#f3f1e9}
+.hero-stats small{color:#83a4a9}
+.hero-visual{inset:0 0 0 39%}
+.hero-visual:after{background:linear-gradient(90deg,#080e16 0%,transparent 40%,#080e1620 80%,#080e16 100%),linear-gradient(0deg,#080e16,transparent 22%,transparent 88%,#080e16)}
+.orbit-label{color:#9ce7df}
+.hero-bottom{border-top:1px solid #294450;padding-top:12px;color:#799097}
+.section{padding:116px clamp(20px,8vw,130px)}
+.destinations{background:linear-gradient(180deg,#0a151e,#09111a)}
+.section-head{margin-bottom:54px}
+.section-head h2,.mission-card h2{font-weight:800;letter-spacing:-.075em}
+.section-head .eyebrow{color:#ffb36b}
+.section-lede{color:#a1b0b2;line-height:1.95}
+.text-link{color:#83e9df}
+.planet-grid{border:1px solid #304d5a;border-radius:8px;background:#0a151e;box-shadow:0 26px 80px #0005}
+.planet-card{min-height:340px;padding:24px;background:linear-gradient(150deg,#12232d,#0a151e);transition:transform .28s,border-color .28s,background .28s}
+.planet-card:hover{transform:translateY(-5px);background:linear-gradient(150deg,#1a3540,#0d1b25);border-color:#70dcd2}
+.planet-card-top{color:#93abb0}
+.planet-orb-wrap{height:166px;position:relative}
+.planet-orb-wrap:before{content:"";position:absolute;width:142px;height:142px;border:1px solid #80c9d01d;border-radius:50%;transform:rotateX(68deg)}
+.planet-orb{width:108px;height:108px;box-shadow:inset -22px -13px 30px #000c,0 0 35px #83dfe32c,0 0 80px #83dfe311}
+.planet-card h3{font-size:23px;letter-spacing:-.04em}
+.planet-card .type{color:#ffb36b}
+.planet-card p{color:#9caeb2;max-width:34ch;line-height:1.8}
+.sim-section{background:radial-gradient(ellipse at 88% 5%,#1d667044,transparent 36%),#080e16}
+.sim-section .section-head .eyebrow{color:#7fe7df}
+.live-pill{color:#a8eec5;border-color:#3c806a;background:#8ce7b50d}
+.sim-layout{grid-template-columns:310px minmax(0,1fr);border:1px solid #426171;border-radius:9px;overflow:hidden;background:#0b1721;box-shadow:0 34px 100px #0009,0 0 70px #5edbd211}
+.control-panel{padding:26px;background:linear-gradient(160deg,#172b35,#0b1721 76%);border-color:#2c4b58}
+.panel-title{color:#a9c2c3;letter-spacing:.14em}
+.field-label{color:#9cb4b7;font-size:9px;letter-spacing:.13em}
+.control-panel select{border-radius:4px;background:#0a1b25;border-color:#365463;padding:13px;color:#edf5ee}
+.control-panel select:focus{border-color:#7ce8df;box-shadow:0 0 0 3px #6ce2d31c}
+.body-facts{border:1px solid #284653;border-radius:4px;background:#0a1922;color:#9bb2b4;padding:14px}
+input[type=range]{accent-color:#ffb36b}
+.control-buttons .btn.primary{background:#ffb36b;border-color:#ffb36b}
+.icon-btn{border-radius:4px;border-color:#365260}
+.flight-display{background:#09131d}
+.display-top{height:50px;color:#a4b9bc}
+.lander-canvas{height:clamp(390px,43vw,570px);background:radial-gradient(ellipse at 50% 78%,#f3a16b55,transparent 34%),radial-gradient(ellipse at 48% 18%,#2b829f75,transparent 56%),linear-gradient(180deg,#050d18 0%,#0c2739 50%,#304c58 75%,#a56c4c 100%)}
+.lander-canvas:before{height:150px;bottom:-65px;background:radial-gradient(ellipse at 50% 0%,#f2c18c,#a86a4c 46%,#2b2228 100%);box-shadow:0 -26px 85px #f4a56b55}
+.scene-overlay{color:#b8d9dc}
+.scene-overlay span:first-child{color:#a5f5eb}
+.altitude-marker{border-radius:5px;background:#06151dcc;border-color:#82eee177}
+.telemetry-grid{background:#0a1822}
+.telemetry-grid>div{padding:17px;background:linear-gradient(145deg,#142a35,#0b1923);border-color:#2b4a56}
+.telemetry-grid small{font-size:8px;letter-spacing:.13em;color:#92afb2}
+.telemetry-grid strong{font-size:17px;color:#eff6ee}
+.telemetry-grid>div:nth-child(2) strong{color:#ffc18a}
+.event-log{background:#09151e}
+.event-log .panel-title{border-color:#2b4855}
+.event{background:#0d202a;border-left-color:#5bc8c2;border-radius:2px}
+.model-note{border:1px solid #5d4c39;border-radius:4px;background:linear-gradient(90deg,#2b2118,#151a20);padding:15px 18px;color:#d0c0ae}
+.model-note b{color:#ffbd7a}
+.physics-section{background:linear-gradient(180deg,#0b1721,#0a121a)}
+.physics-section .eyebrow{color:#ffb36b}
+.lesson-grid{gap:13px;border:0}
+.lesson{border:1px solid #2f4e5a;border-radius:7px;padding:25px;background:linear-gradient(150deg,#142833,#0a151e);box-shadow:0 16px 45px #0003}
+.lesson>span{color:#ffbd7b}
+.lesson .equation{border:1px solid #3a6870;border-left:3px solid #72e4df;background:linear-gradient(110deg,#0b3038,#101f2d);color:#b9f6ec;border-radius:4px}
+.lesson:nth-child(2) .equation{border-left-color:#ffb36b;color:#ffd4aa}
+.lesson:nth-child(3) .equation{border-left-color:#aaa5ff;color:#d0ccff}
+.lesson:nth-child(4) .equation{border-left-color:#9be5b5;color:#c2f5d1}
+.lesson h3{letter-spacing:-.025em}
+.lesson p{color:#a3b2b4}
+.mission-section{background:#0a121a}
+.mission-card{border-radius:8px;border-color:#46616b;background:radial-gradient(ellipse at 85% 55%,#b16c3730,transparent 42%),linear-gradient(120deg,#172a34,#09141d)}
+.mission-card h2{color:#f1f1e8}
+.mission-card .eyebrow{color:#ffb36b}
+.mission-graphic{min-height:350px}
+.mars-disc{box-shadow:inset -30px -20px 60px #170d0c,0 0 85px #d9794540}
+.mission-graphic span{color:#b8c6bf}
+.methodology{background:#09131c}
+.method-grid>div{border-top:2px solid #ffb36b;background:#101e28;padding:20px;border-radius:0 0 5px 5px}
+.method-grid>div>strong{color:#7ce5dd}
+.method-grid h3{font-size:17px}
+.method-grid p{color:#a1b1b3}
+.source-links{border-top:1px solid #2b4652;padding-top:22px}
+.source-links>span{color:#ffb36b}
+.source-links a{color:#90e9df}
+footer{background:#060d14;border-top:1px solid #2e4a55;padding:30px clamp(20px,8vw,130px)}
+footer p{color:#91a7aa}
+.footer-tag{color:#ffb36b}
+:focus-visible{outline:2px solid #8df0e5;outline-offset:3px}
+@media(max-width:1050px){
+ .topbar{gap:14px}.topbar nav{gap:12px}.topbar nav a{font-size:8px}
+ .sim-layout{grid-template-columns:275px minmax(0,1fr)}
+ .planet-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .topbar{height:66px;display:flex;gap:10px;padding-inline:13px}
+ .brand{gap:8px;font-size:12px;margin-right:auto}
+ .brand-mark{width:31px;height:31px}
+ .language-switch{order:2;flex:0 0 100px;width:100px;height:40px}
+ .top-actions{order:3;gap:9px}
+ .launch-link{display:none}
+ .menu-toggle{display:block;border:1px solid #385461;border-radius:4px;width:38px;height:38px;background:#10212b;color:#d9f0ec}
+ .topbar nav{top:65px;left:0;right:0;padding:15px 18px;background:#091721;border-bottom:1px solid #3a5964}
+ .hero{min-height:760px;padding:80px 20px 90px}
+ .hero-copy{max-width:100%}
+ .hero h1{font-size:clamp(68px,15vw,105px)}
+ .hero-lede{font-size:13px;max-width:410px}
+ .hero-stats{gap:0;margin-top:44px}
+ .hero-stats div{min-width:0;flex:1;margin-right:12px;padding-right:12px}
+ .hero-stats strong{font-size:18px}
+ .hero-stats small{font-size:8px}
+ .hero-visual{inset:300px -28% 42px -5%;opacity:.64}
+ .hero-bottom{font-size:7px;left:20px;right:20px}
+ .section{padding:78px 18px}
+ .section-head{align-items:flex-start;flex-direction:column;gap:15px}
+ .section-head h2{font-size:clamp(37px,10vw,55px)}
+ .planet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .planet-card{padding:17px;min-height:305px}
+ .planet-card h3{font-size:19px}
+ .planet-orb-wrap{height:145px}
+ .sim-layout{grid-template-columns:minmax(0,1fr)}
+ .control-panel{border-right:0;border-bottom:1px solid #2d4b57;padding:20px}
+ .lander-canvas{height:clamp(320px,94vw,450px)}
+ .telemetry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .telemetry-grid>div{min-width:0;padding:13px}
+ .telemetry-grid strong{font-size:14px;overflow-wrap:anywhere}
+ .lesson-grid{grid-template-columns:minmax(0,1fr)}
+ .lesson{min-height:0;padding:20px}
+ .lesson .equation{font-size:clamp(13px,3.8vw,16px);padding:13px 9px}
+ .mission-card{grid-template-columns:1fr}
+ .mission-card>div:first-child{padding:30px 22px}
+ .mission-graphic{min-height:280px}
+ footer{gap:15px;flex-wrap:wrap;padding:25px 18px}
+}
+@media(max-width:390px){
+ .brand{letter-spacing:.14em;font-size:11px}
+ .topbar{gap:7px;padding-inline:9px}
+ .language-switch{width:92px;flex-basis:92px;height:38px}
+ .hero h1{font-size:64px}
+ .planet-card{padding:13px}
+ .planet-card p{font-size:11px}
+ .telemetry-grid strong{font-size:12px}
+}
