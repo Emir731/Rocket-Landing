@@ -11,3 +11,5 @@ test('gravity weakens with altitude',()=>assert.ok(gravityAt(byId('earth'),10000
 test('gas giants are not solid-surface landing targets',()=>{for(const id of ['jupiter','saturn','uranus','neptune'])assert.equal(byId(id).solid,false)});
 test('negative timestep does not advance',()=>{const s=createFlight(byId('mars'));s.status='running';stepFlight(s,-1);assert.equal(s.time,0)});
 test('unknown destination safely falls back to Mars',()=>assert.equal(byId('not-a-world').id,'mars'));
+
+test('downrange position integrates surface-relative horizontal motion',()=>{const s=createFlight(byId('mars'));assert.equal(s.x,0);s.status='running';s.pitch=Math.PI/9;s.throttle=1;advanceFlight(s,1);assert.ok(s.x>0);});
