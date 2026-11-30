@@ -2,3 +2,97 @@
 @media(max-width:1000px){.topbar nav{gap:15px}.system-status{display:none}.hero-visual{left:35%;opacity:.8}.planet-grid,.lesson-grid{grid-template-columns:repeat(2,1fr)}.sim-layout{grid-template-columns:250px minmax(0,1fr)}.section{padding-top:80px;padding-bottom:80px}}
 @media(max-width:700px){.planet-grid{grid-template-columns:1fr 1fr}.topbar{height:62px;padding:0 18px}.topbar nav{display:none;position:absolute;top:61px;left:0;right:0;padding:16px 20px;background:#08111e;border-bottom:1px solid var(--line);flex-direction:column;gap:0}.topbar nav.open{display:flex}.topbar nav a{padding:13px 0;border-bottom:1px solid #1b2b3d}.launch-link{display:none}.menu-toggle{display:block}.hero{min-height:790px;align-items:flex-start;padding:95px 22px 80px}.hero-copy{max-width:100%}.hero h1{font-size:clamp(64px,17vw,100px)}.hero-lede{max-width:420px;font-size:13px}.hero-visual{inset:260px -20% 60px 5%;opacity:.6}.hero-stats{margin-top:42px;gap:28px}.hero-bottom{left:22px;right:22px;font-size:8px}.section{padding:76px 20px}.section-head{align-items:flex-start;flex-direction:column;gap:12px;margin-bottom:30px}.section-head h2{font-size:44px}.planet-card{padding:15px;min-height:285px}.planet-orb-wrap{height:130px}.planet-orb{width:88px;height:88px}.planet-card h3{font-size:18px}.planet-card p{font-size:11px}.sim-layout{grid-template-columns:1fr}.control-panel{border-right:0;border-bottom:1px solid var(--line)}.control-buttons .btn{font-size:10px}.lander-canvas{height:290px}.telemetry-grid>div{padding:12px 10px}.telemetry-grid strong{font-size:13px}.telemetry-grid small{font-size:8px}.lesson{padding:16px;min-height:260px}.equation{font-size:15px;margin:28px 0 20px}.lesson h3{font-size:14px}.lesson p{font-size:11px}.mission-card{grid-template-columns:1fr}.mission-card>div:first-child{padding:28px 22px}.mission-graphic{min-height:270px}.method-grid{grid-template-columns:1fr;gap:12px}.source-links{gap:15px;align-items:flex-start;flex-direction:column}footer{padding:25px 20px;flex-wrap:wrap}footer p{order:3;width:100%}}
 @media(max-width:390px){.planet-grid,.lesson-grid{grid-template-columns:1fr}.planet-card{min-height:250px}.planet-orb-wrap{height:120px}.hero-stats{gap:20px}.hero-stats strong{font-size:20px}}
+
+/* Responsive refinement — desktop, tablet and compact phones */
+html,body{max-width:100%;overflow-x:hidden}
+img,canvas,svg{max-width:100%}
+button,a,select,input{touch-action:manipulation}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+#solar-canvas canvas,.lander-canvas canvas{display:block;width:100%;height:100%}
+.planet-card,.lesson,.control-panel,.flight-display,.mission-card,.method-grid>div{min-width:0}
+.planet-card p,.lesson p,.method-grid p,.mission-card p,.section-lede{overflow-wrap:anywhere}
+@media(min-width:1400px){
+ .hero{padding-left:max(8vw,calc((100vw - 1440px)/2));padding-right:max(8vw,calc((100vw - 1440px)/2))}
+ .section{padding-left:max(8vw,calc((100vw - 1440px)/2));padding-right:max(8vw,calc((100vw - 1440px)/2))}
+ .planet-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .lesson-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:1100px){
+ .topbar{padding-inline:24px}
+ .topbar nav{gap:14px;font-size:9px}
+ .top-actions{gap:14px}
+ .hero{padding-left:6vw;padding-right:6vw}
+ .hero-bottom{left:6vw;right:6vw}
+ .section{padding-left:6vw;padding-right:6vw}
+ .sim-layout{grid-template-columns:minmax(230px,28%) minmax(0,1fr)}
+ .control-panel{padding:18px}
+ .planet-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .topbar{height:62px;padding-inline:16px}
+ .topbar nav{display:none;position:absolute;top:61px;left:0;right:0;padding:10px 18px 16px;background:#08111e;border-bottom:1px solid var(--line);flex-direction:column;gap:0}
+ .topbar nav.open{display:flex}
+ .topbar nav a{display:block;padding:14px 4px;border-bottom:1px solid #1b2b3d;font-size:11px}
+ .system-status{display:none}
+ .menu-toggle{display:inline-grid;place-items:center;width:42px;height:42px}
+ .hero{min-height:720px;padding:84px 20px 80px}
+ .hero-copy{width:100%}
+ .hero h1{font-size:clamp(58px,14vw,94px)}
+ .hero-visual{inset:260px -20% 55px 0;opacity:.48}
+ .hero-stats{gap:clamp(18px,7vw,38px);margin-top:38px}
+ .hero-bottom{left:20px;right:20px}
+ .section{padding:68px 20px}
+ .section-head{align-items:flex-start;flex-direction:column;gap:14px;margin-bottom:28px}
+ .section-head h2{font-size:clamp(36px,9vw,48px)}
+ .planet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .planet-card{min-height:270px;padding:14px}
+ .planet-orb-wrap{height:125px}
+ .planet-orb{width:86px;height:86px}
+ .sim-layout{grid-template-columns:minmax(0,1fr)}
+ .control-panel{border-right:0;border-bottom:1px solid var(--line);padding:18px}
+ .control-buttons .btn{font-size:11px}
+ .lander-canvas{height:clamp(230px,62vw,340px)}
+ .telemetry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .telemetry-grid>div{padding:13px 12px}
+ .telemetry-grid strong{font-size:clamp(13px,3.4vw,16px)}
+ .lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lesson{min-height:235px;padding:16px}
+ .equation{font-size:clamp(13px,3.4vw,17px);white-space:normal;overflow-wrap:anywhere}
+ .mission-card{grid-template-columns:minmax(0,1fr)}
+ .mission-card>div:first-child{padding:30px 22px}
+ .mission-graphic{min-height:250px}
+ .method-grid{grid-template-columns:minmax(0,1fr);gap:18px}
+ .source-links{align-items:flex-start;flex-direction:column;gap:14px}
+ footer{padding:24px 20px;flex-wrap:wrap}
+ footer p{order:3;width:100%;margin:0}
+}
+@media(max-width:420px){
+ .brand{font-size:13px;gap:8px}
+ .brand-mark{width:29px;height:29px}
+ .hero{min-height:690px;padding-top:76px}
+ .hero h1{font-size:clamp(54px,15vw,70px)}
+ .hero-lede{font-size:13px;line-height:1.75}
+ .hero-buttons{align-items:stretch;flex-direction:column;max-width:280px}
+ .hero-buttons .btn{justify-content:space-between}
+ .hero-stats{justify-content:space-between;gap:10px}
+ .hero-stats strong{font-size:19px}
+ .hero-stats small{font-size:8px}
+ .planet-grid,.lesson-grid{grid-template-columns:minmax(0,1fr)}
+ .planet-card{min-height:245px}
+ .planet-orb-wrap{height:112px}
+ .planet-orb{width:78px;height:78px}
+ .lesson{min-height:0;padding:20px}
+ .equation{margin:24px 0 18px;font-size:16px}
+ .control-buttons{gap:6px}
+ .control-buttons .btn{padding:10px 6px;font-size:10px}
+ .icon-btn{width:40px;flex:0 0 40px}
+ .display-top{padding-inline:11px;font-size:8px}
+ .scene-overlay{left:11px;right:11px;font-size:8px}
+ .altitude-marker{right:12px;bottom:16px}
+ .event-log{padding:15px 12px}
+ .mission-card h2{font-size:36px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
