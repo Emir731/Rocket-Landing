@@ -183,3 +183,43 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
  .telemetry-grid strong{font-size:12px}
  .scene-overlay{font-size:7px;letter-spacing:.04em}
 }
+
+
+/* ORBITAL cinematic pass — hard-fit equations and richer mobile flight deck */
+.lesson-grid,.lesson,.lesson .equation{min-width:0;max-width:100%}
+.lesson{width:100%;overflow:hidden}
+.lesson .equation{
+ box-sizing:border-box;width:100%;min-width:0;max-width:100%;
+ white-space:normal!important;overflow-wrap:anywhere!important;
+ word-break:break-word!important;hyphens:auto;
+ text-wrap:pretty;
+}
+.sim-section{background:radial-gradient(ellipse at 78% 10%,#14506a44,transparent 38%),radial-gradient(ellipse at 15% 80%,#172d55aa,transparent 42%),#070d17}
+.sim-layout{border-color:#3a607d;box-shadow:0 28px 90px #0009,0 0 55px #42c9f51a,inset 0 1px #b8efff12}
+.control-panel{background:linear-gradient(160deg,#12283d,#091522 72%)}
+.flight-display{position:relative}
+.lander-canvas{isolation:isolate;background:radial-gradient(ellipse at 50% 80%,#ff9b5b48,transparent 36%),radial-gradient(ellipse at 50% 20%,#2e8bb766,transparent 55%),linear-gradient(180deg,#050c19 0%,#0d2842 48%,#293d50 70%,#9b674b 100%)}
+.lander-canvas:before{height:125px;bottom:-53px;background:radial-gradient(ellipse at 50% 0%,#efb27a,#a8664d 42%,#30252b 100%);box-shadow:0 -24px 65px #e99a6540}
+.lander-canvas:after{background:linear-gradient(90deg,#050c1988,transparent 18%,transparent 82%,#050c1988),linear-gradient(0deg,#071321bb,transparent 28%);z-index:1}
+.lander-canvas canvas{filter:saturate(1.16) contrast(1.04)}
+.flight-display:before{content:"";position:absolute;z-index:4;top:57px;left:50%;width:28px;height:28px;transform:translateX(-50%);border:1px solid #9deaff77;border-radius:50%;pointer-events:none;box-shadow:0 0 18px #63dfff22}
+.flight-display:after{content:"";position:absolute;z-index:4;top:70px;left:calc(50% - 22px);width:44px;height:1px;background:#9deaff55;pointer-events:none}
+.telemetry-grid>div{transition:background .2s}
+.telemetry-grid>div:hover{background:linear-gradient(145deg,#17334a,#0d1c2c)}
+.altitude-marker{border-color:#a0eaff77;box-shadow:0 0 28px #4ccff322,0 8px 28px #0006}
+.lesson .equation{overflow:hidden}
+@media(max-width:760px){
+ .section.physics-section{padding-left:16px;padding-right:16px}
+ .lesson-grid{grid-template-columns:minmax(0,1fr)!important;width:100%;gap:10px}
+ .lesson{padding:18px 15px!important}
+ .lesson .equation{font-size:clamp(12px,3.8vw,15px)!important;letter-spacing:-.035em!important;line-height:1.55!important;padding:12px 9px!important;text-align:center;overflow-wrap:anywhere!important;word-break:break-all!important}
+ .sim-layout{border-radius:10px}
+ .control-panel{padding:16px}
+ .lander-canvas{height:clamp(280px,82vw,390px)}
+ .telemetry-grid>div{min-width:0}
+ .telemetry-grid strong{overflow-wrap:anywhere}
+}
+@media(max-width:360px){
+ .section.physics-section{padding-left:12px;padding-right:12px}
+ .lesson .equation{font-size:11px!important;padding:10px 6px!important}
+}
