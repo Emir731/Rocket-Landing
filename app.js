@@ -30,6 +30,30 @@ function initScene(el,mode='system'){
   flame=new THREE.Mesh(new THREE.ConeGeometry(.23,1.7,24),new THREE.MeshBasicMaterial({color:0x65e7ff,transparent:true,opacity:.88,blending:THREE.AdditiveBlending,depthWrite:false}));flame.rotation.x=Math.PI;flame.position.y=-1.42;flame.visible=false;lander.add(flame);
   coreFlame=new THREE.Mesh(new THREE.ConeGeometry(.11,1.2,20),new THREE.MeshBasicMaterial({color:0xffd18b,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}));coreFlame.rotation.x=Math.PI;coreFlame.position.y=-1.5;coreFlame.visible=false;lander.add(coreFlame);
   const light=new THREE.PointLight(0x52dfff,0,10);light.position.y=-1.35;lander.add(light);lander.userData.engineLight=light;lander.position.set(0,7.5,0);root.add(lander);
+  // Instrumented lander details: fuel pods, struts, antenna dish and navigation beacons.
+  for(const side of [-1,1]){
+   const pod=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.62,16),gold);pod.position.set(side*.48,-.02,.18);lander.add(pod);
+   const collar=new THREE.Mesh(new THREE.TorusGeometry(.112,.018,8,24),alloy);collar.rotation.x=Math.PI/2;collar.position.set(side*.48,.2,.18);lander.add(collar);
+   const brace=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.82,8),alloy);brace.position.set(side*.3,-.38,-.22);brace.rotation.z=side*.48;lander.add(brace);
+  }
+  const dish=new THREE.Mesh(new THREE.SphereGeometry(.16,24,12,0,Math.PI*2,0,Math.PI/2),alloy);dish.position.set(.22,1.02,-.32);dish.rotation.x=-.35;lander.add(dish);
+  const beacon=new THREE.Mesh(new THREE.SphereGeometry(.055,16,12),new THREE.MeshBasicMaterial({color:0x8fffe8}));beacon.position.set(0,.48,.57);lander.add(beacon);
+  const beaconLight=new THREE.PointLight(0x66ffe0,1.8,3);beaconLight.position.copy(beacon.position);lander.add(beaconLight);
+  // Layered landing target and scattered terrain give the descent a readable scale.
+  const padOuter=new THREE.Mesh(new THREE.RingGeometry(1.02,1.08,128),new THREE.MeshBasicMaterial({color:0xffb36b,side:THREE.DoubleSide,transparent:true,opacity:.8}));padOuter.rotation.x=-Math.PI/2;padOuter.position.y=-.185;root.add(padOuter);
+  const padInner=new THREE.Mesh(new THREE.RingGeometry(.38,.405,96),new THREE.MeshBasicMaterial({color:0x8fffe8,side:THREE.DoubleSide,transparent:true,opacity:.9}));padInner.rotation.x=-Math.PI/2;padInner.position.y=-.18;root.add(padInner);
+  const terrain=new THREE.Group();root.add(terrain);
+  for(let i=0;i<44;i++){
+   const angle=i*2.399963,dist=2.1+(i%7)*.48;
+   const size=.07+(i%5)*.035;
+   const rock=new THREE.Mesh(new THREE.IcosahedronGeometry(size,1),new THREE.MeshStandardMaterial({color:i%3===0?0x8e6652:0x65534a,roughness:1,flatShading:true}));
+   rock.position.set(Math.cos(angle)*dist,-.23+(i%4)*.012,Math.sin(angle)*dist);
+   rock.scale.set(1+(i%3)*.25,.55+(i%4)*.12,.8+(i%2)*.3);terrain.add(rock);
+  }
+  const horizonBeacon=new THREE.Group();horizonBeacon.position.set(-3.5,.15,-1.2);root.add(horizonBeacon);
+  const beaconPole=new THREE.Mesh(new THREE.CylinderGeometry(.018,.03,1.2,8),gold);beaconPole.position.y=.6;horizonBeacon.add(beaconPole);
+  const beaconLamp=new THREE.Mesh(new THREE.SphereGeometry(.075,16,12),new THREE.MeshBasicMaterial({color:0xffb36b}));beaconLamp.position.y=1.23;horizonBeacon.add(beaconLamp);
+  const beaconGlow=new THREE.PointLight(0xffa95e,2,4);beaconGlow.position.y=1.2;horizonBeacon.add(beaconGlow);
   const dg=new THREE.BufferGeometry(),dp=new Float32Array(480*3);for(let i=0;i<480;i++){dp[i*3]=(Math.random()-.5)*10;dp[i*3+1]=-1+Math.random()*3;dp[i*3+2]=(Math.random()-.5)*8;}dg.setAttribute('position',new THREE.BufferAttribute(dp,3));dust=new THREE.Points(dg,new THREE.PointsMaterial({color:body.colors[2],size:.035,transparent:true,opacity:.2,depthWrite:false}));root.add(dust);camera.position.set(7.3,3.7,13.7);
  }
  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.05;controls.enablePan=false;controls.minDistance=system?7:8;controls.maxDistance=system?42:22;if(!system)controls.target.set(0,1,0);
