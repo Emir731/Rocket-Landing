@@ -10,3 +10,4 @@ test('running flight advances and consumes fuel',()=>{const s=createFlight(byId(
 test('gravity weakens with altitude',()=>assert.ok(gravityAt(byId('earth'),100000)<gravityAt(byId('earth'),0)));
 test('gas giants are not solid-surface landing targets',()=>{for(const id of ['jupiter','saturn','uranus','neptune'])assert.equal(byId(id).solid,false)});
 test('negative timestep does not advance',()=>{const s=createFlight(byId('mars'));s.status='running';stepFlight(s,-1);assert.equal(s.time,0)});
+test('unknown destination safely falls back to Mars',()=>assert.equal(byId('not-a-world').id,'mars'));
