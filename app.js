@@ -37,7 +37,75 @@ function initScene(el,mode='system'){
  const animate=()=>{raf=requestAnimationFrame(animate);clock+=.016;animated.forEach(o=>o.rotation.y+=.0008);if(lander){lander.rotation.y=Math.sin(clock*.35)*.025;lander.rotation.z=Math.sin(clock*.6)*.008;}if(flame){flame.scale.set(.9+Math.sin(clock*13)*.08,.7+Math.random()*.45,.9);coreFlame.visible=flame.visible;coreFlame.scale.y=.75+Math.random()*.5;lander.userData.engineLight.intensity=flame.visible?3.5:0;}if(dust)dust.rotation.y+=.0003;controls.update();renderer.render(scene,camera);};animate();
  return{update(state){if(lander){const r=Math.max(0,Math.min(1,state.altitude/12000));lander.position.y=.35+Math.pow(r,.42)*7.2;flame.visible=state.throttle>0&&state.status==='running';if(dust)dust.material.opacity=state.altitude<1600?.5:state.altitude<4500?.22:.08;}},destroy(){cancelAnimationFrame(raf);resize.disconnect();controls.dispose();renderer.dispose();renderer.domElement.remove();}};
 }
-const atlas=$('atlas-grid');WORLDS.forEach((b,i)=>{const card=document.createElement('article');card.className='planet-card';card.innerHTML=`<div class="planet-card-top"><span>${String(i+1).padStart(2,'0')} / ${b.kind.toUpperCase()}</span><span>↗</span></div><div class="planet-orb-wrap"><div class="planet-orb" style="background:radial-gradient(circle at 32% 26%,${b.colors[2]},${b.colors[0]} 42%,${b.colors[1]} 85%,#060b12 100%)"></div></div><h3>${b.name}</h3><div class="type">${b.solid===false?'Atmospheric probe descent':b.atmosphere?'Atmospheric / powered descent':'Powered descent'}</div><p>${b.description}</p>`;card.addEventListener('click',()=>{$('body-select').value=b.id;selectBody();location.hash='simulator';});atlas.append(card);});
+
+const WORLD_TK={
+mercury:['Merkuriý','Daşly planeta','Howasyz, kraterli dünýä; gündiz bilen gijäniň temperaturasy örän tapawutlanýar.'],
+venus:['Wenera','Daşly planeta','Kömürturşy gazdan ybarat gür atmosfera, güýçli basyş we ýokary temperatura.'],
+earth:['Ýer','Daşly planeta','Suwuk okeanly, azot-kislorod atmosferaly planeta.'],
+moon:['Aý','Tebigy hemra','Wakuuma golaý şertler; tizligi peseltmek üçin hereketlendiriji zerur.'],
+mars:['Mars','Daşly planeta','Inçe kömürturşy gaz atmosferasy; aerotormoz üçin peýdaly, paraşýut üçin kyn.'],
+jupiter:['Ýupiter','Gaz ägirdi','Elýeterli gaty ýüzi ýok; düşüş atmosfera zondynyň çäginde tamamlanýar.'],
+saturn:['Saturn','Gaz ägirdi','Çuň atmosferaly we ajaýyp halkaly gaz ägirdi.'],
+uranus:['Uran','Buz ägirdi','Sowuk wodorod-geliý atmosferaly buz ägirdi.'],
+neptune:['Neptun','Buz ägirdi','Güýçli ýelli, uzakdaky buz ägirdi.'],
+titan:['Titan','Tebigy hemra','Azot baý gür atmosfera bilen örtülen Saturnyň iň uly hemrasy.'],
+europa:['Ýewropa','Tebigy hemra','Ýarylan buzly ýüzli, seýrek kislorod atmosferaly hemra.'],
+io:['Io','Tebigy hemra','Wulkan taýdan işjeň, örän seýrek atmosferaly hemra.'],
+enceladus:['Enselad','Tebigy hemra','Buzly, ýagty ýüzli we gowşak plýumly kiçi hemra.'],
+ganymede:['Ganimed','Tebigy hemra','Gün ulgamynyň iň uly hemrasy.'],
+callisto:['Kallisto','Tebigy hemra','Kraterlerden doly buzly hemra.'],
+triton:['Triton','Tebigy hemra','Neptunyň ters ugurda aýlanýan, inçe azot atmosferaly hemrasy.'],
+pluto:['Pluton','Derýaç planeta','Möwsümleýin örän seýrek atmosferaly buzly planeta.'],
+ceres:['Serera','Derýaç planeta','Asteroid guşagynyň iň uly jisimi; agyrlyk güýji örän pes.']
+};
+const COPY={
+en:{
+nav:['Simulator','Planetary atlas','Physics lab','Missions','Methodology'],
+hero:['INTERACTIVE FLIGHT DYNAMICS LABORATORY','Touch down.<br><span>Anywhere.</span>','Command atmospheric entry and powered descent across the Solar System. Every trajectory emerges from forces, changing mass, and your decisions.','Launch simulator ↗','Explore the physics →','WORLDS','FIXED STEP','NATIVE UNITS'],
+atlas:['DESTINATIONS / 01','Every world rewrites<br>the landing.','From the near-vacuum stillness of the Moon to Titan’s dense amber haze, the same spacecraft demands a different descent strategy.'],
+sim:['FLIGHT CONTROL / 02','Your trajectory.<br>Your decisions.','Configure a vehicle, choose a destination, then manage throttle and attitude. The simulation advances from a fixed-step numerical model.','LIVE SIMULATION','MISSION CONFIGURATION','DESTINATION','ENGINE','Chemical / high thrust','Efficient / low thrust','PROPELLANT','THROTTLE','PITCH','Start descent','Pause','EXTERNAL CAMERA / FOLLOW','SIMULATED VIEW','ALTITUDE','VERTICAL SPEED','GROUND SPEED','GRAVITY','VEHICLE MASS','PROPELLANT','FLIGHT EVENTS'],
+physics:['FLIGHT ACADEMY / 03','Intuition, earned<br>through experimentation.','Connect the equation on the page to the vehicle in the sky. Change a parameter. Understand the consequence.','GRAVITY','Gravity changes with altitude.','A planet’s gravitational pull weakens as distance from its centre increases.','PROPULSION','Thrust consumes propellant.','As fuel burns, vehicle mass decreases and the same thrust creates more acceleration.','ATMOSPHERE','Drag depends on the air.','Atmospheric density and relative velocity determine aerodynamic drag.','LANDING','Every manoeuvre has a cost.','The rocket equation links propellant mass to achievable velocity change.'],
+mission:['MISSION 01 / ARES FIRST LIGHT','Mars is waiting.<br>Your move, flight director.','Attempt a controlled powered descent to the Martian surface. Keep vertical speed low, manage lateral drift, and preserve a fuel reserve.','Begin guided mission ↗'],
+method:['TRANSPARENCY / 04','Science before spectacle.','World parameters are approximate reference values. The model exposes its assumptions rather than presenting a simplified simulation as mission-grade engineering.','Reference constants','Planetary GM, mean radius, rotation period and atmospheric reference values are curated approximations.','Numerical integration','Motion uses a fixed 1/60 s step and semi-implicit Euler integration.','Honest destinations','Gas and ice giants have no accessible solid surface. They use atmospheric probe-loss limits rather than a fictional touchdown.']
+},
+tk:{
+nav:['Simulýator','Planetalar atlasy','Fizika laboratoriýasy','Wezipeler','Usulyýet'],
+hero:['ÄLEMARA UÇUŞ DINAMIKASY LABORATORIÝASY','Äleme<br><span>gon.</span>','Gün ulgamynyň dürli dünýelerinde atmosferadan geçişi we dolandyrylýan gonuşy başdan geçir. Her bir traýektoriýa fizikanyň kanunlaryna we seniň kararlaryňa bagly.','Simulýatory başlat ↗','Fizikany öwren →','DÜNÝÄLER','HASAP ÄDIMI','SI BIRLIKLERI'],
+atlas:['UGURLAR / 01','Her dünýäde<br>gonuş başgaça.','Aýyň wakuumyndan Titanyň gür atmosferasyna çenli her bir dünýä aýratyn gonuş strategiýasyny talap edýär.'],
+sim:['UÇUŞ DOLANDYRYŞ / 02','Seniň traýektoriýaň.<br>Seniň kararyň.','Gämini sazla, barjak dünýäňi saýla we hereketlendirijini dolandyr. Simulýasiýa sanly fiziki model esasynda işleýär.','JANLY SIMULÝASIÝA','WEZIPE SAZLAMALARY','BARÝAN ÝERI','HEREKETLENDIRIJİ','Himiki / ýokary itiş','Netijeli / pes itiş','ÝAKYLGY','IŇÝOKARY TIZLIK','ÝÖNELIŞ','Gonuşy başlat','Arakesme','DAŞKY KAMERA / GÖZEGÇILIK','SIMULÝASIÝA GÖRNÜŞI','BEÝIKLIK','DIK TIZLIK','ÝER ÜSTÜ TIZLIK','AGYRLYK GÜÝJI','GÄMINIŇ MASSASY','ÝAKYLGY','UÇUŞ WAKALARY'],
+physics:['UÇUŞ AKADEMIÝASY / 03','Synag arkaly<br>fizikany öwren.','Formulalary uçuşdaky gämi bilen baglanyşdyr. Parametri üýtget we netijesini gör.','AGYRLYK GÜÝJI','Agyrlyk beýiklik bilen üýtgeýär.','Planetanyň merkezinden uzaklaşdygyňça agyrlyk güýji peselýär.','HEREKETLENDIRIŞ','Itiş güýji ýangyjy sarp edýär.','Ýangyç sarp edilende gäminiň massasy azalýar we şol bir itiş has köp tizlenme döredýär.','ATMOSFERA','Howa garşylygy atmosfera bagly.','Atmosferanyň dykyzlygy we otnositel tizlik aerodinamiki garşylygy kesgitleýär.','GONUŞ','Her hereketiň öz bahasy bar.','Raketa deňlemesi ýangyç massasyny gazanylýan tizlik üýtgemesi bilen baglanyşdyrýar.'],
+mission:['WEZIPE 01 / ARES ILKINJI ŞÖHLESI','Mars garaşýar.<br>Indi seniň nobatyň.','Marsyň ýüzüne dolandyrylýan gonuşy amala aşyr. Dik tizligi pes sakla, gapdal süýşmäni dolandyr we ýangyç ätiýaçlygyny gora.','Dolandyrylýan wezipä başla ↗'],
+method:['AÇYKLYK / 04','Gözellikden öň ylym.','Dünýä parametrleri takmynan salgylanma bahalarydyr. Model ýönekeýleşdirilen simulýasiýany hakyky inženerçilik hökmünde görkezmeýär.','Salgylanma hemişelikleri','Planetalaryň GM, ortaça radiusy, aýlanma döwri we atmosfera bahalary takmynan berilýär.','Sanly integrasiýa','Hereket 1/60 sekuntlyk ädim we ýarym-implisit Euler usuly bilen hasaplanýar.','Hakyky ugurlar','Gaz we buz äpetleriniň elýeterli gaty ýüzleri ýok. Olarda gonuş däl-de, atmosfera zondunyň çäkleri görkezilýär.']
+}
+};
+let currentLanguage='tk';
+function renderLanguageWorlds(){
+ document.querySelectorAll('.planet-card').forEach((card,i)=>{const b=byId(card.dataset.world),t=WORLD_TK[b.id];card.querySelector('h3').textContent=currentLanguage==='tk'?t[0]:b.name;card.querySelector('.type').textContent=currentLanguage==='tk'?(b.solid===false?'Atmosfera zondunyň düşüşi':b.atmosphere?'Atmosferaly / hereketlendirijili gonuş':'Hereketlendirijili gonuş'):(b.solid===false?'Atmospheric probe descent':b.atmosphere?'Atmospheric / powered descent':'Powered descent');card.querySelector('p').textContent=currentLanguage==='tk'?t[2]:b.description;card.querySelector('.planet-card-top span').textContent=String(i+1).padStart(2,'0')+' / '+(currentLanguage==='tk'?t[1]:b.kind).toUpperCase();});
+ [...$('body-select').options].forEach(o=>{const b=byId(o.value),t=WORLD_TK[b.id];o.textContent=(currentLanguage==='tk'?t[0]:b.name)+(b.solid===false?(currentLanguage==='tk'?' · zond':' · probe'):'');});
+ const b=flight.body,t=WORLD_TK[b.id];$('scene-world').textContent=(currentLanguage==='tk'?t[0]:b.name).toUpperCase()+' / '+(b.solid===false?(currentLanguage==='tk'?'ATMOSFERA ZONDY':'ATMOSPHERIC PROBE'):(currentLanguage==='tk'?'ÝÜZE GONUŞY':'SURFACE APPROACH'));
+ $('body-facts').innerHTML=(currentLanguage==='tk'?'ÜSTÜŇDÄKI AGYRLYK':'SURFACE GRAVITY')+'&nbsp; '+b.g.toFixed(2)+' m/s²<br>'+(currentLanguage==='tk'?'ORTAÇA RADIUS':'MEAN RADIUS')+'&nbsp; '+(b.radius/1000).toFixed(0)+' km<br>'+(currentLanguage==='tk'?'ATMOSFERA':'ATMOSPHERE')+'&nbsp; '+(b.atmosphere?(currentLanguage==='tk'?'BAR':'PRESENT'):(currentLanguage==='tk'?'ÝOK':'NEAR VACUUM'))+'<br>'+(currentLanguage==='tk'?'SALGY TEMPERATURASY':'REFERENCE TEMP')+'&nbsp; '+b.temp+' K';
+}
+function applyLanguage(lang){
+ currentLanguage=lang==='en'?'en':'tk';const t=COPY[currentLanguage],set=(s,v,html=false)=>{const n=document.querySelector(s);if(n){if(html)n.innerHTML=v;else n.textContent=v;}};
+ document.documentElement.lang=currentLanguage;
+ document.querySelectorAll('#main-nav a').forEach((n,i)=>{if(t.nav[i])n.textContent=t.nav[i];});
+ set('.system-status',currentLanguage==='tk'?'ULGAMLAR TAÝÝAR':'SYSTEMS NOMINAL');set('.launch-link',currentLanguage==='tk'?'Başlat ↗':'Launch ↗');
+ set('.hero .eyebrow',t.hero[0]);set('.hero h1',t.hero[1],true);set('.hero-lede',t.hero[2]);document.querySelectorAll('.hero-buttons a').forEach((n,i)=>n.textContent=t.hero[3+i]);document.querySelectorAll('.hero-stats small').forEach((n,i)=>n.textContent=t.hero[5+i]);
+ const setGroup=(sel,arr)=>document.querySelectorAll(sel).forEach((n,i)=>{if(arr[i]!==undefined)n.innerHTML=arr[i];});
+ set('#atlas .eyebrow',t.atlas[0]);set('#atlas h2',t.atlas[1],true);set('#atlas .section-lede',t.atlas[2]);
+ set('#simulator .eyebrow',t.sim[0]);set('#simulator h2',t.sim[1],true);set('#simulator .section-lede',t.sim[2]);set('.live-pill',t.sim[3]);set('.control-panel .panel-title span',t.sim[4]);
+ document.querySelectorAll('.control-panel .field-label').forEach((n,i)=>{const ix=[5,6,9,10,11][i];if(t.sim[ix])n.textContent=t.sim[ix];});
+ document.querySelectorAll('#engine-select option').forEach((n,i)=>n.textContent=t.sim[7+i]);set('#start-btn',t.sim[12]);if($('pause-btn').textContent!=='Resume')set('#pause-btn',t.sim[13]);
+ document.querySelectorAll('.display-top span')[0].textContent=t.sim[14];document.querySelectorAll('.scene-overlay span')[1].textContent=t.sim[15];
+ document.querySelectorAll('.telemetry-grid small').forEach((n,i)=>n.textContent=t.sim[16+i]);set('.event-log .panel-title span',t.sim[22]);
+ set('#physics .eyebrow',t.physics[0]);set('#physics h2',t.physics[1],true);set('#physics .section-lede',t.physics[2]);document.querySelectorAll('.lesson').forEach((n,i)=>{const k=3+i*3;n.querySelector('span').textContent='0'+(i+1)+' / '+t.physics[k];n.querySelector('h3').textContent=t.physics[k+1];n.querySelector('p').textContent=t.physics[k+2];});
+ set('#missions .eyebrow',t.mission[0]);set('#missions h2',t.mission[1],true);set('#missions .mission-card p:not(.eyebrow)',t.mission[2]);set('#mars-mission',t.mission[3]);
+ set('#method .eyebrow',t.method[0]);set('#method h2',t.method[1]);set('#method .section-lede',t.method[2]);document.querySelectorAll('.method-grid h3,.method-grid p').forEach((n,i)=>{if(t.method[i+3])n.textContent=t.method[i+3];});
+ const sw=$('language-switch');sw.setAttribute('aria-checked',String(currentLanguage==='en'));sw.setAttribute('aria-label',currentLanguage==='en'?'Switch to Turkmen':'Switch to English');renderLanguageWorlds();
+}
+$('language-switch').addEventListener('click',()=>applyLanguage(currentLanguage==='tk'?'en':'tk'));
+
+const atlas=$('atlas-grid');WORLDS.forEach((b,i)=>{const card=document.createElement('article');card.className='planet-card';card.dataset.world=b.id;card.innerHTML=`<div class="planet-card-top"><span>${String(i+1).padStart(2,'0')} / ${b.kind.toUpperCase()}</span><span>↗</span></div><div class="planet-orb-wrap"><div class="planet-orb" style="background:radial-gradient(circle at 32% 26%,${b.colors[2]},${b.colors[0]} 42%,${b.colors[1]} 85%,#060b12 100%)"></div></div><h3>${b.name}</h3><div class="type">${b.solid===false?'Atmospheric probe descent':b.atmosphere?'Atmospheric / powered descent':'Powered descent'}</div><p>${b.description}</p>`;card.addEventListener('click',()=>{$('body-select').value=b.id;selectBody();location.hash='simulator';});atlas.append(card);});
 const bodySelect=$('body-select');WORLDS.forEach(b=>{const o=document.createElement('option');o.value=b.id;o.textContent=b.name+(b.solid===false?' · probe':'');bodySelect.append(o);});bodySelect.value='mars';
 let flight=createFlight(byId('mars')),last=0,scene3d=null;
 function logEvent(message,type=''){const p=document.createElement('p');p.className='event '+type;p.innerHTML='<i></i>'+message;$('events').prepend(p);while($('events').children.length>5)$('events').lastChild.remove();}
@@ -48,4 +116,4 @@ $('body-select').addEventListener('change',selectBody);$('fuel-range').addEventL
 $('start-btn').addEventListener('click',()=>{if(flight.status==='ready'){flight.status='running';$('start-btn').disabled=true;$('pause-btn').disabled=false;logEvent('Descent clock started · manual throttle is live');}});$('pause-btn').addEventListener('click',()=>{if(flight.status==='running'){flight.status='paused';$('pause-btn').textContent='Resume';$('start-btn').disabled=false;}else if(flight.status==='paused'){flight.status='running';$('pause-btn').textContent='Pause';$('start-btn').disabled=true;}updateTelemetry();});$('reset-btn').addEventListener('click',()=>{flight=createFlight(byId(bodySelect.value),Number($('fuel-range').value),$('engine-select').value);$('events').innerHTML='';logEvent('Flight computer reset · vehicle ready');$('start-btn').disabled=false;$('pause-btn').disabled=true;$('pause-btn').textContent='Pause';updateTelemetry();});$('mars-mission').addEventListener('click',()=>{bodySelect.value='mars';selectBody();});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.code==='Space'){e.preventDefault();if(flight.status==='ready')$('start-btn').click();else $('pause-btn').click();}if(e.code==='KeyR')$('reset-btn').click();if(e.code==='ArrowUp'||e.code==='ArrowDown'){const el=$('throttle-range');el.value=Math.max(0,Math.min(100,Number(el.value)+(e.code==='ArrowUp'?5:-5)));el.dispatchEvent(new Event('input'));}});
 $('menu-toggle').addEventListener('click',()=>$('main-nav').classList.toggle('open'));document.querySelectorAll('#main-nav a').forEach(a=>a.addEventListener('click',()=>$('main-nav').classList.remove('open')));
-initScene($('solar-canvas'),'system');selectBody();requestAnimationFrame(frame);
+initScene($('solar-canvas'),'system');selectBody();applyLanguage('tk');requestAnimationFrame(frame);
