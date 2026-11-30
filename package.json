@@ -1,0 +1,1 @@
+{"name":"orbital-planetary-landing-simulator","version":"1.0.0","private":true,"type":"module","scripts":{"test":"node --test physics.test.js","check":"node --check app.js && node --check physics.js"}}
