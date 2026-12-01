@@ -168,8 +168,8 @@ function initScene(el,mode='system'){
   flame=new THREE.Mesh(new THREE.ConeGeometry(.24,1.8,28),new THREE.MeshBasicMaterial({color:0x65e7ff,transparent:true,opacity:.82,blending:THREE.AdditiveBlending,depthWrite:false}));flame.rotation.x=Math.PI;flame.position.y=-1.52;flame.visible=hero;lander.add(flame);
   coreFlame=new THREE.Mesh(new THREE.ConeGeometry(.105,1.25,24),new THREE.MeshBasicMaterial({color:0xffd18b,transparent:true,opacity:.96,blending:THREE.AdditiveBlending,depthWrite:false}));coreFlame.rotation.x=Math.PI;coreFlame.position.y=-1.58;coreFlame.visible=hero;lander.add(coreFlame);
   engineLight=new THREE.PointLight(0x57dfff,hero?3.2:0,12);engineLight.position.y=-1.45;lander.add(engineLight);
-  lander.scale.setScalar(.44);
-  lander.position.set(0,.2,0);
+  lander.scale.setScalar(.78);
+  lander.position.set(0,1.22,0);
   lander.traverse(o=>{if(o.isMesh)o.castShadow=true;});
   // Foreground boulders and eroded crater rims, placed on the height field.
   const terrain=new THREE.Group();root.add(terrain);
@@ -194,7 +194,27 @@ function initScene(el,mode='system'){
  }
  const controls=system||hero?new OrbitControls(camera,renderer.domElement):null;
  if(controls){controls.enableDamping=true;controls.dampingFactor=.055;controls.enablePan=false;controls.minDistance=system?11:7;controls.maxDistance=system?48:24;if(hero)controls.target.set(0,1.5,0);}
- const resize=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;if(camera.isOrthographicCamera){camera.left=-viewHeight*w/h/2;camera.right=viewHeight*w/h/2;camera.top=viewHeight/2;camera.bottom=-viewHeight/2;}else camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);});resize.observe(el);
+ const panTarget=new THREE.Vector3(0,1.8,0);
+ const updateOrtho=()=>{if(!camera.isOrthographicCamera)return;const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);camera.left=-viewHeight*w/h/2;camera.right=viewHeight*w/h/2;camera.top=viewHeight/2;camera.bottom=-viewHeight/2;camera.updateProjectionMatrix();};
+ const zoomBy=delta=>{if(!camera.isOrthographicCamera)return;viewHeight=THREE.MathUtils.clamp(viewHeight+delta,4.2,28);updateOrtho();};
+ if(camera.isOrthographicCamera){
+  const canvas=renderer.domElement;
+  canvas.style.touchAction='none';
+  canvas.style.cursor='grab';
+  let drag=null;
+  canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';e.preventDefault();});
+  canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};const units=viewHeight/Math.max(1,el.clientHeight);panTarget.x-=dx*units;panTarget.y+=dy*units;camera.position.x-=dx*units;camera.position.y+=dy*units;camera.lookAt(panTarget);});
+  const stopDrag=()=>{drag=null;canvas.style.cursor='grab';};
+  canvas.addEventListener('pointerup',stopDrag);canvas.addEventListener('pointercancel',stopDrag);
+  canvas.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY>0?1.1:-1.1);},{passive:false});
+  const plus=el.querySelector('.zoom-in'),minus=el.querySelector('.zoom-out'),reset=el.querySelector('.zoom-reset');
+  plus?.addEventListener('click',()=>zoomBy(-1.25));
+  minus?.addEventListener('click',()=>zoomBy(1.25));
+  reset?.addEventListener('click',()=>{viewHeight=12.8;panTarget.set(0,1.8,0);camera.position.set(0,5.5,22);camera.lookAt(panTarget);updateOrtho();});
+  el.tabIndex=0;
+  el.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')zoomBy(-1.25);if(e.key==='-'||e.key==='_')zoomBy(1.25);});
+ }
+ const resize=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;if(camera.isOrthographicCamera)updateOrtho();else camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);});resize.observe(el);
  let raf=0,disposed=false;
  const animate=()=>{if(disposed)return;raf=requestAnimationFrame(animate);clock+=.016;animated.forEach(o=>o.rotation.y+=.00055);if(lander){lander.rotation.y=Math.sin(clock*.34)*.025;lander.rotation.z+=0;}
   if(flame){flame.scale.set(.9+Math.sin(clock*13)*.09,.72+Math.random()*.42,.9);coreFlame.visible=flame.visible;coreFlame.scale.y=.8+Math.random()*.5;if(engineLight)engineLight.intensity=flame.visible?4.2:0;}
@@ -204,7 +224,7 @@ function initScene(el,mode='system'){
   update(state){
    if(!lander)return;
    const altitudeRatio=THREE.MathUtils.clamp(state.altitude/12000,0,1);
-   lander.position.y=.86+Math.pow(altitudeRatio,.48)*7.2;
+   lander.position.y=1.22+Math.pow(altitudeRatio,.48)*7.2;
    lander.position.x=THREE.MathUtils.clamp((state.x||0)/2600,-4.8,4.8);
    lander.rotation.z=-state.pitch*.72;
    lander.rotation.x=0;
