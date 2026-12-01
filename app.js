@@ -16,12 +16,8 @@ function initScene(el,mode='system'){
  el.appendChild(renderer.domElement);
  const scene=new THREE.Scene();
  scene.fog=new THREE.FogExp2(0x07121e,system ? 0.0018 : 0.012);
- let viewHeight=12.8;
- const camera=system||hero
-  ?new THREE.PerspectiveCamera(system?38:36,el.clientWidth/el.clientHeight,.1,1800)
-  :new THREE.OrthographicCamera(-viewHeight*el.clientWidth/el.clientHeight/2,viewHeight*el.clientWidth/el.clientHeight/2,viewHeight/2,-viewHeight/2,.1,1800);
- camera.position.set(0,system?7:hero?4:5.5,system?28:hero?14:22);
- if(!system&&!hero)camera.lookAt(0,1.8,0);
+ const camera=new THREE.PerspectiveCamera(system?38:36,el.clientWidth/el.clientHeight,.1,1800);
+ camera.position.set(system?0:hero?0:7.1,system?7:hero?4.7:4.2,system?28:hero?12.8:14.4);
  const hemi=new THREE.HemisphereLight(0xc9eaff,0x382a26,system?1.45:1.75);scene.add(hemi);
  const key=new THREE.PointLight(0xffdfbd,system?360:250,260);key.position.set(-12,17,15);scene.add(key);
  const rim=new THREE.DirectionalLight(0x68dfff,2.1);rim.position.set(9,8,-12);if(!system&&!hero){rim.castShadow=true;rim.shadow.mapSize.set(1024,1024);rim.shadow.camera.left=-18;rim.shadow.camera.right=18;rim.shadow.camera.top=14;rim.shadow.camera.bottom=-8;}scene.add(rim);
@@ -192,29 +188,14 @@ function initScene(el,mode='system'){
   dg.setAttribute('position',new THREE.BufferAttribute(dp,3));dust=new THREE.Points(dg,new THREE.PointsMaterial({color:body.colors[2],size:.025,transparent:true,opacity:.16,depthWrite:false}));root.add(dust);
   if(hero)camera.position.set(8.2,4.7,12.8);
  }
- const controls=system||hero?new OrbitControls(camera,renderer.domElement):null;
- if(controls){controls.enableDamping=true;controls.dampingFactor=.055;controls.enablePan=false;controls.minDistance=system?11:7;controls.maxDistance=system?48:24;if(hero)controls.target.set(0,1.5,0);}
- const panTarget=new THREE.Vector3(0,1.8,0);
- const updateOrtho=()=>{if(!camera.isOrthographicCamera)return;const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);camera.left=-viewHeight*w/h/2;camera.right=viewHeight*w/h/2;camera.top=viewHeight/2;camera.bottom=-viewHeight/2;camera.updateProjectionMatrix();};
- const zoomBy=delta=>{if(!camera.isOrthographicCamera)return;viewHeight=THREE.MathUtils.clamp(viewHeight+delta,4.2,28);updateOrtho();};
- if(camera.isOrthographicCamera){
-  const canvas=renderer.domElement;
-  canvas.style.touchAction='none';
-  canvas.style.cursor='grab';
-  let drag=null;
-  canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';e.preventDefault();});
-  canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};const units=viewHeight/Math.max(1,el.clientHeight);panTarget.x-=dx*units;panTarget.y+=dy*units;camera.position.x-=dx*units;camera.position.y+=dy*units;camera.lookAt(panTarget);});
-  const stopDrag=()=>{drag=null;canvas.style.cursor='grab';};
-  canvas.addEventListener('pointerup',stopDrag);canvas.addEventListener('pointercancel',stopDrag);
-  canvas.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY>0?1.1:-1.1);},{passive:false});
-  const plus=el.querySelector('.zoom-in'),minus=el.querySelector('.zoom-out'),reset=el.querySelector('.zoom-reset');
-  plus?.addEventListener('click',()=>zoomBy(-1.25));
-  minus?.addEventListener('click',()=>zoomBy(1.25));
-  reset?.addEventListener('click',()=>{viewHeight=12.8;panTarget.set(0,1.8,0);camera.position.set(0,5.5,22);camera.lookAt(panTarget);updateOrtho();});
-  el.tabIndex=0;
-  el.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')zoomBy(-1.25);if(e.key==='-'||e.key==='_')zoomBy(1.25);});
- }
- const resize=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;if(camera.isOrthographicCamera)updateOrtho();else camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);});resize.observe(el);
+ const controls=new OrbitControls(camera,renderer.domElement);
+ controls.enableDamping=true;
+ controls.dampingFactor=.055;
+ controls.enablePan=false;
+ controls.minDistance=system?11:hero?7:8;
+ controls.maxDistance=system?48:hero?24:22;
+ if(!system)controls.target.set(0,hero?1.5:1,0);
+ const resize=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);});resize.observe(el);
  let raf=0,disposed=false;
  const animate=()=>{if(disposed)return;raf=requestAnimationFrame(animate);clock+=.016;animated.forEach(o=>o.rotation.y+=.00055);if(lander){lander.rotation.y=Math.sin(clock*.34)*.025;lander.rotation.z+=0;}
   if(flame){flame.scale.set(.9+Math.sin(clock*13)*.09,.72+Math.random()*.42,.9);coreFlame.visible=flame.visible;coreFlame.scale.y=.8+Math.random()*.5;if(engineLight)engineLight.intensity=flame.visible?4.2:0;}
