@@ -9,6 +9,7 @@ function initScene(el,mode='system'){
  const system=mode==='system',hero=!system&&mode.hero===true,body=system?null:mode.body;
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,hero?1.5:1.8));
  renderer.setSize(el.clientWidth,el.clientHeight);
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
  renderer.toneMappingExposure=1.18;
@@ -23,7 +24,7 @@ function initScene(el,mode='system'){
  if(!system&&!hero)camera.lookAt(0,1.8,0);
  const hemi=new THREE.HemisphereLight(0xc9eaff,0x382a26,system?1.45:1.75);scene.add(hemi);
  const key=new THREE.PointLight(0xffdfbd,system?360:250,260);key.position.set(-12,17,15);scene.add(key);
- const rim=new THREE.DirectionalLight(0x68dfff,2.1);rim.position.set(9,8,-12);scene.add(rim);
+ const rim=new THREE.DirectionalLight(0x68dfff,2.1);rim.position.set(9,8,-12);if(!system&&!hero){rim.castShadow=true;rim.shadow.mapSize.set(1024,1024);rim.shadow.camera.left=-18;rim.shadow.camera.right=18;rim.shadow.camera.top=14;rim.shadow.camera.bottom=-8;}scene.add(rim);
  const fill=new THREE.DirectionalLight(0xffb875,.45);fill.position.set(-8,-2,7);scene.add(fill);
  const starGeo=new THREE.BufferGeometry(),starPositions=[];
  for(let i=0;i<(hero?2600:4200);i++){const r=50+Math.random()*180,a=Math.random()*Math.PI*2,z=Math.random()*2-1;starPositions.push(r*Math.sqrt(1-z*z)*Math.cos(a),r*z,r*Math.sqrt(1-z*z)*Math.sin(a));}
@@ -151,7 +152,8 @@ function initScene(el,mode='system'){
   coreFlame=new THREE.Mesh(new THREE.ConeGeometry(.105,1.25,24),new THREE.MeshBasicMaterial({color:0xffd18b,transparent:true,opacity:.96,blending:THREE.AdditiveBlending,depthWrite:false}));coreFlame.rotation.x=Math.PI;coreFlame.position.y=-1.58;coreFlame.visible=hero;lander.add(coreFlame);
   engineLight=new THREE.PointLight(0x57dfff,hero?3.2:0,12);engineLight.position.y=-1.45;lander.add(engineLight);
   lander.scale.setScalar(.44);
-  lander.position.set(0,.55,0);
+  lander.position.set(0,.2,0);
+  lander.traverse(o=>{if(o.isMesh)o.castShadow=true;});
   // Foreground boulders and eroded crater rims, placed on the height field.
   const terrain=new THREE.Group();root.add(terrain);
   for(let i=0;i<190;i++){
@@ -185,7 +187,7 @@ function initScene(el,mode='system'){
   update(state){
    if(!lander)return;
    const altitudeRatio=THREE.MathUtils.clamp(state.altitude/12000,0,1);
-   lander.position.y=.55+Math.pow(altitudeRatio,.48)*7.2;
+   lander.position.y=.2+Math.pow(altitudeRatio,.48)*7.2;
    lander.position.x=THREE.MathUtils.clamp((state.x||0)/2600,-4.8,4.8);
    lander.rotation.z=-state.pitch*.72;
    lander.rotation.x=0;
