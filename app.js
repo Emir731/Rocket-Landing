@@ -150,18 +150,19 @@ function initScene(el,mode='system'){
   flame=new THREE.Mesh(new THREE.ConeGeometry(.24,1.8,28),new THREE.MeshBasicMaterial({color:0x65e7ff,transparent:true,opacity:.82,blending:THREE.AdditiveBlending,depthWrite:false}));flame.rotation.x=Math.PI;flame.position.y=-1.52;flame.visible=hero;lander.add(flame);
   coreFlame=new THREE.Mesh(new THREE.ConeGeometry(.105,1.25,24),new THREE.MeshBasicMaterial({color:0xffd18b,transparent:true,opacity:.96,blending:THREE.AdditiveBlending,depthWrite:false}));coreFlame.rotation.x=Math.PI;coreFlame.position.y=-1.58;coreFlame.visible=hero;lander.add(coreFlame);
   engineLight=new THREE.PointLight(0x57dfff,hero?3.2:0,12);engineLight.position.y=-1.45;lander.add(engineLight);
-  lander.scale.setScalar(.44);\n  lander.position.set(0,.55,0);
-  // Surface scatter: angular boulders, small impact craters and distant marker.
+  lander.scale.setScalar(.44);
+  lander.position.set(0,.55,0);
+  // Foreground boulders and eroded crater rims, placed on the height field.
   const terrain=new THREE.Group();root.add(terrain);
-  for(let i=0;i<110;i++){
-   const a=i*2.399963,dist=2.1+(i%13)*.38,size=.045+(i%7)*.024;
-   const rock=new THREE.Mesh(new THREE.IcosahedronGeometry(size,i%4===0?1:0),new THREE.MeshStandardMaterial({color:i%4===0?0x9b7058:i%3===0?0x6d625a:0x554b45,roughness:1,flatShading:true}));
-   rock.position.set(Math.cos(a)*dist,-.34+(i%4)*.009,Math.sin(a)*dist);
-   rock.scale.set(1+(i%3)*.25,.48+(i%5)*.12,.8+(i%2)*.28);terrain.add(rock);
+  for(let i=0;i<190;i++){
+   const x=(rand()-.5)*34,z=2+(rand()-.5)*12,size=.035+rand()*.16;
+   const rock=new THREE.Mesh(new THREE.IcosahedronGeometry(size,rand()>.72?1:0),new THREE.MeshStandardMaterial({color:rand()>.55?0x9b7058:rand()>.5?0x6d625a:0x554b45,roughness:1,flatShading:true}));
+   rock.position.set(x,-.36+terrainHeight(x,z)+size*.35,z);
+   rock.scale.set(.8+rand()*1.8,.38+rand()*.7,.7+rand()*1.5);terrain.add(rock);
   }
-  for(let i=0;i<9;i++){
-   const a=i*2.1,dist=2.7+(i%3)*.5,r=.16+(i%4)*.07;
-   const crater=new THREE.Mesh(new THREE.TorusGeometry(r,.025,8,36),new THREE.MeshStandardMaterial({color:0x403b39,roughness:1,transparent:true,opacity:.72}));crater.rotation.x=Math.PI/2;crater.position.set(Math.cos(a)*dist,-.335,Math.sin(a)*dist);terrain.add(crater);
+  for(const cr of craters.slice(0,18)){
+   const rimMesh=new THREE.Mesh(new THREE.TorusGeometry(cr.r,.035+cr.r*.025,8,48),new THREE.MeshStandardMaterial({color:body.colors[1],roughness:1,transparent:true,opacity:.55}));
+   rimMesh.rotation.x=Math.PI/2;rimMesh.position.set(cr.x,-.34+terrainHeight(cr.x,cr.z)+.025,cr.z);rimMesh.scale.set(1,.72,1);terrain.add(rimMesh);
   }
   const marker=new THREE.Group();marker.position.set(-3.7,-.34+terrainHeight(-3.7,-1.7),-1.7);root.add(marker);
   add(new THREE.CylinderGeometry(.018,.03,1.15,8),gold,0,.57,0,0,0,0,marker);
@@ -186,8 +187,8 @@ function initScene(el,mode='system'){
    const altitudeRatio=THREE.MathUtils.clamp(state.altitude/12000,0,1);
    lander.position.y=.55+Math.pow(altitudeRatio,.48)*7.2;
    lander.position.x=THREE.MathUtils.clamp((state.x||0)/2600,-4.8,4.8);
-   lander.rotation.z=-state.pitch*.72+Math.sin(clock*.34)*.008;
-   lander.rotation.x=Math.sin(clock*.25)*.008;
+   lander.rotation.z=-state.pitch*.72;
+   lander.rotation.x=0;
    const active=state.throttle>0&&state.status==='running';
    flame.visible=active;coreFlame.visible=active;
    if(dust)dust.material.opacity=state.altitude<1600?.48:state.altitude<4500?.22:.1;
