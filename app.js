@@ -118,7 +118,6 @@ function initScene(el,mode='system'){
   const darkMetal=new THREE.MeshStandardMaterial({color:0x303b43,metalness:.78,roughness:.34});
   const copper=new THREE.MeshStandardMaterial({color:0xb8794e,metalness:.78,roughness:.3});
   const engineMat=new THREE.MeshStandardMaterial({color:0x687780,metalness:.9,roughness:.24});
-  const add=(geo,mat,x,y,z,rx=0,ry=0,rz=0,parent=lander)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);parent.add(o);return o;};
   const strut=(a,b,r,mat,parent=lander)=>{const d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r*.78,r,d.length(),10),mat);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(m);return m;};
   // Main pressure hull and tapered aerodynamic nose.
   add(new THREE.CylinderGeometry(.405,.435,2.72,48,1),hull,0,-.02,0);
