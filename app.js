@@ -16,7 +16,7 @@ function initScene(el,mode='system'){
  el.appendChild(renderer.domElement);
  const scene=new THREE.Scene();
  scene.fog=new THREE.FogExp2(0x07121e,system ? 0.0018 : 0.012);
- const viewHeight=12.8;
+ let viewHeight=12.8;
  const camera=system||hero
   ?new THREE.PerspectiveCamera(system?38:36,el.clientWidth/el.clientHeight,.1,1800)
   :new THREE.OrthographicCamera(-viewHeight*el.clientWidth/el.clientHeight/2,viewHeight*el.clientWidth/el.clientHeight/2,viewHeight/2,-viewHeight/2,.1,1800);
@@ -111,38 +111,56 @@ function initScene(el,mode='system'){
   const foil=new THREE.MeshStandardMaterial({color:0xb38a5a,metalness:.72,roughness:.4});
   const glass=new THREE.MeshPhysicalMaterial({color:0x64d9e8,emissive:0x0b3542,metalness:.38,roughness:.12,clearcoat:1,clearcoatRoughness:.08});
   const add=(geo,mat,x,y,z,rx=0,ry=0,rz=0,parent=lander)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);parent.add(o);return o;};
-  // Octagonal crew / instrument body, thermal deck and upper capsule.
-  add(new THREE.CylinderGeometry(.48,.58,.82,12),alloy,0,0,0);
-  add(new THREE.CylinderGeometry(.6,.6,.11,16),dark,0,-.35,0);
-  add(new THREE.CylinderGeometry(.53,.53,.075,16),gold,0,.43,0);
-  add(new THREE.ConeGeometry(.43,.58,12),foil,0,.76,0);
-  add(new THREE.SphereGeometry(.23,32,24),glass,0,.12,.49);
-  add(new THREE.BoxGeometry(.26,.22,.035),dark,0,.1,.69);
-  for(let i=0;i<8;i++){const a=i*Math.PI/4;const rib=add(new THREE.BoxGeometry(.035,.72,.035),gold,Math.cos(a)*.49,0,Math.sin(a)*.49);rib.rotation.y=-a;}
-  // Four deployable landing legs with struts, hinges and broad footpads.
+  // Reusable vertical descent rocket: stainless tank, heat shield, engine cluster and landing gear.
+  const hull=new THREE.MeshStandardMaterial({color:0xcbd3d4,metalness:.82,roughness:.29});
+  const hullBright=new THREE.MeshStandardMaterial({color:0xf0f2ed,metalness:.76,roughness:.22});
+  const heat=new THREE.MeshStandardMaterial({color:0x171e25,metalness:.38,roughness:.78});
+  const darkMetal=new THREE.MeshStandardMaterial({color:0x303b43,metalness:.78,roughness:.34});
+  const copper=new THREE.MeshStandardMaterial({color:0xb8794e,metalness:.78,roughness:.3});
+  const engineMat=new THREE.MeshStandardMaterial({color:0x687780,metalness:.9,roughness:.24});
+  const add=(geo,mat,x,y,z,rx=0,ry=0,rz=0,parent=lander)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);parent.add(o);return o;};
+  const strut=(a,b,r,mat,parent=lander)=>{const d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r*.78,r,d.length(),10),mat);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(m);return m;};
+  // Main pressure hull and tapered aerodynamic nose.
+  add(new THREE.CylinderGeometry(.405,.435,2.72,48,1),hull,0,-.02,0);
+  add(new THREE.ConeGeometry(.405,.76,48,1),hullBright,0,1.72,0);
+  add(new THREE.SphereGeometry(.09,24,16),heat,0,2.08,0);
+  // Dark thermal-protection band and reinforced aft skirt.
+  add(new THREE.CylinderGeometry(.438,.438,.68,48),heat,0,-.98,0);
+  add(new THREE.CylinderGeometry(.455,.455,.16,48),darkMetal,0,-1.34,0);
+  add(new THREE.CylinderGeometry(.442,.442,.075,48),copper,0,1.24,0);
+  add(new THREE.TorusGeometry(.414,.025,10,64),hullBright,0,.98,0);
+  add(new THREE.TorusGeometry(.438,.035,10,64),darkMetal,0,-1.28,0);
+  // Subtle longitudinal tank seams and external access panels.
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;const seam=add(new THREE.BoxGeometry(.012,2.42,.012),darkMetal,Math.cos(a)*.407,.02,Math.sin(a)*.407);seam.rotation.y=-a;}
+  for(let i=0;i<4;i++){const a=i*Math.PI/2;const panel=add(new THREE.BoxGeometry(.22,.38,.025),darkMetal,Math.cos(a)*.414,.35,Math.sin(a)*.414);panel.rotation.y=-a;}
+  // Four swept aerodynamic fins around the aft section.
+  for(let i=0;i<4;i++){const a=i*Math.PI/2,fin=new THREE.Group();fin.position.set(0,-.78,0);fin.rotation.y=a;lander.add(fin);
+   add(new THREE.BoxGeometry(.055,.72,.48),darkMetal,0,-.05,.48,0,0,-.12,fin);
+   add(new THREE.BoxGeometry(.075,.12,.5),copper,0,-.38,.49,0,0,-.12,fin);
+  }
+  // Four deployable landing legs with hydraulic braces and wide footpads.
   for(let i=0;i<4;i++){
-   const a=i*Math.PI/2,x=Math.cos(a),z=Math.sin(a),leg=new THREE.Group();leg.position.set(x*.34,-.32,z*.34);leg.rotation.y=-a;lander.add(leg);
-   add(new THREE.CylinderGeometry(.035,.05,.92,10),alloy,0,-.43,.34,.28,0,0,leg);
-   add(new THREE.CylinderGeometry(.018,.018,.5,8),gold,0,-.34,.22,.65,0,0,leg);
-   add(new THREE.SphereGeometry(.085,16,12),gold,0,-.04,0,0,0,0,leg);
-   add(new THREE.BoxGeometry(.34,.075,.22),dark,0,-.91,.54,0,0,0,leg);
-   add(new THREE.BoxGeometry(.3,.018,.19),gold,0,-.865,.54,0,0,0,leg);
+   const a=Math.PI/4+i*Math.PI/2,dir=new THREE.Vector3(Math.cos(a),0,Math.sin(a));
+   const hinge=new THREE.Vector3(dir.x*.34,-.88,dir.z*.34);
+   const foot=new THREE.Vector3(dir.x*1.03,-2.02,dir.z*1.03);
+   const knee=new THREE.Vector3(dir.x*.76,-1.38,dir.z*.76);
+   add(new THREE.SphereGeometry(.105,18,14),copper,hinge.x,hinge.y,hinge.z);
+   strut(hinge,foot,.052,hullBright);
+   strut(new THREE.Vector3(dir.x*.3,-1.02,dir.z*.3),knee,.027,copper);
+   strut(knee,foot,.024,darkMetal);
+   const pad=add(new THREE.BoxGeometry(.42,.075,.27),darkMetal,foot.x,-2.02,foot.z,0,-a,0);
+   add(new THREE.BoxGeometry(.36,.018,.22),copper,foot.x,-1.976,foot.z,0,-a,0);
   }
-  // Twin deployable solar wings with individually visible cell separators.
-  for(const side of [-1,1]){
-   const wing=new THREE.Group();wing.position.set(side*.67,.12,-.04);wing.rotation.z=side*.035;lander.add(wing);
-   add(new THREE.BoxGeometry(1.08,.045,.78),gold,side*.56,0,0,0,0,0,wing);
-   add(new THREE.BoxGeometry(1.0,.025,.7),new THREE.MeshStandardMaterial({color:0x123c60,metalness:.6,roughness:.3,emissive:0x071a2a}),side*.56,.028,0,0,0,0,wing);
-   for(let k=0;k<6;k++)add(new THREE.BoxGeometry(.012,.05,.7),alloy,side*(.12+k*.17),.04,0,0,0,0,wing);
-   for(let k=0;k<4;k++)add(new THREE.BoxGeometry(1,.05,.012),gold,side*.56,.04,-.27+k*.18,0,0,0,wing);
-   add(new THREE.CylinderGeometry(.025,.025,.48,10),alloy,side*.1,.28,0,0,0,Math.PI/2,wing);
-  }
-  // Antenna mast, dish, nav lights and underside engine bell.
-  add(new THREE.CylinderGeometry(.018,.018,.65,8),gold,.22,1.22,-.28);
-  const dish=add(new THREE.SphereGeometry(.2,28,14,0,Math.PI*2,0,Math.PI/2),alloy,.22,1.48,-.28);dish.rotation.x=-.3;
-  add(new THREE.CylinderGeometry(.17,.28,.32,20),dark,0,-.58,0);
-  add(new THREE.CylinderGeometry(.23,.31,.16,24),gold,0,-.77,0);
-  add(new THREE.TorusGeometry(.22,.025,10,32),alloy,0,-.68,0,Math.PI/2);
+  // Five-engine cluster with realistic bell nozzles and gimbal collars.
+  const enginePositions=[[0,0],[.19,.19],[-.19,.19],[.19,-.19],[-.19,-.19]];
+  enginePositions.forEach(([x,z],i)=>{
+   const r=i===0?.17:.105,y=-1.48;
+   add(new THREE.CylinderGeometry(r*1.12,r*.78,.24,24),darkMetal,x,y,z);
+   add(new THREE.ConeGeometry(r,.42,24),engineMat,x,y-.31,z,Math.PI,0,0);
+   add(new THREE.TorusGeometry(r*.88,.018,8,24),copper,x,y-.08,z);
+  });
+  // Small attitude-control thruster pods near the nose.
+  for(let i=0;i<4;i++){const a=i*Math.PI/2,x=Math.cos(a)*.39,z=Math.sin(a)*.39;add(new THREE.BoxGeometry(.12,.22,.13),darkMetal,x,1.05,z,0,-a,0);add(new THREE.CylinderGeometry(.035,.035,.12,12),engineMat,x,1.05,z,Math.PI/2,0,0);}
   const beacon=add(new THREE.SphereGeometry(.055,18,14),new THREE.MeshBasicMaterial({color:0x8fffe8}),0,.42,.57);
   const beaconLight=new THREE.PointLight(0x66ffe0,1.5,3);beaconLight.position.copy(beacon.position);lander.add(beaconLight);
   const navRed=add(new THREE.SphereGeometry(.045,16,12),new THREE.MeshBasicMaterial({color:0xff6d65}),-.82,.1,0);
@@ -187,7 +205,7 @@ function initScene(el,mode='system'){
   update(state){
    if(!lander)return;
    const altitudeRatio=THREE.MathUtils.clamp(state.altitude/12000,0,1);
-   lander.position.y=.2+Math.pow(altitudeRatio,.48)*7.2;
+   lander.position.y=.86+Math.pow(altitudeRatio,.48)*7.2;
    lander.position.x=THREE.MathUtils.clamp((state.x||0)/2600,-4.8,4.8);
    lander.rotation.z=-state.pitch*.72;
    lander.rotation.x=0;
