@@ -464,3 +464,22 @@ test('reference area and drag coefficient preserve force dimensions through q ×
   const force = dragForceAt(earth, 0, 100);
   assert.ok(Math.abs(force / q - DRAG_COEFFICIENT * REFERENCE_AREA) < 1e-12);
 });
+
+
+test('major satellite GM and mean radii match the cited JPL parameter table', () => {
+  const expected = {
+    io: [5.95991547e12, 1_821_490],
+    europa: [3.20271210e12, 1_560_800],
+    ganymede: [9.88783275e12, 2_631_200],
+    callisto: [7.17928340e12, 2_410_300],
+    enceladus: [7.21037e9, 252_100],
+    titan: [8.97813710e12, 2_574_760],
+    triton: [1.42849546e12, 1_352_600]
+  };
+  for (const [id, [mu, radius]] of Object.entries(expected)) {
+    const body = WORLDS.find(world => world.id === id);
+    assert.equal(body.mu, mu, `${id} GM`);
+    assert.equal(body.radius, radius, `${id} mean radius`);
+    assert.ok(Math.abs(body.g - body.mu / body.radius ** 2) < 0.00006, `${id} spherical-model gravity`);
+  }
+});
