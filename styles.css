@@ -85,3 +85,5 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
 .viewport-controls button:hover{border-color:var(--cyan);background:#1b3940;color:#9ff8ed}
 .viewport-controls .zoom-reset{font-size:17px}
 @media(max-width:600px){.viewport-controls{left:10px;bottom:10px}.viewport-controls button{width:31px;height:30px}.scene-overlay{left:11px;right:11px;gap:6px;font-size:6px}.camera-hint{max-width:105px;text-align:right}}
+
+.planet-card:focus-visible{outline:2px solid var(--cyan);outline-offset:-3px}
