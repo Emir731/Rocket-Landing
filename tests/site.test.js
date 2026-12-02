@@ -143,3 +143,11 @@ test('3D scene resizing has a fallback when ResizeObserver is unavailable', asyn
   assert.match(app, /else window\.addEventListener\('resize',resizeScene\)/);
   assert.match(app, /else window\.removeEventListener\('resize',resizeScene\)/);
 });
+
+
+test('WebGL fallback copy is available in Turkmen and English', async () => {
+  const app = await readFile(appUrl, 'utf8');
+  assert.match(app, /fallback\.dataset\.fallbackEn=/);
+  assert.match(app, /fallback\.dataset\.fallbackTk=/);
+  assert.match(app, /document\.querySelectorAll\('\.scene-fallback'\)/);
+});
