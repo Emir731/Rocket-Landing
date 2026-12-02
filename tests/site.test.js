@@ -192,3 +192,15 @@ test('physics experiment exposes accessible world and altitude controls with liv
   assert.match(app, /densityAt\(body,altitude\)/);
   assert.match(app, /updatePhysicsExperiment\(\);/);
 });
+
+
+test('inverse-square knowledge check gives feedback for a correct and missing answer', async () => {
+  const html = await readFile(htmlUrl, 'utf8');
+  const app = await readFile(appUrl, 'utf8');
+  assert.match(html, /id="gravity-answer"/);
+  assert.match(html, /id="gravity-check-button"/);
+  assert.match(html, /id="gravity-check-feedback" role="status"/);
+  assert.match(app, /function checkGravityAnswer\(\)/);
+  assert.match(app, /answer==='quarter'/);
+  assert.match(app, /Choose an answer first/);
+});
