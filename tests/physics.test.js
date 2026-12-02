@@ -333,3 +333,14 @@ test('drag force scales with the square of relative speed', () => {
   assert.ok(drag100 > 0);
   assert.ok(Math.abs(drag200 / drag100 - 4) < 1e-12);
 });
+
+
+test('environment helpers remain finite for invalid altitude input', () => {
+  for (const body of WORLDS) {
+    for (const altitude of [NaN, Infinity, -Infinity]) {
+      assert.ok(Number.isFinite(gravityAt(body, altitude)), body.name);
+      assert.ok(Number.isFinite(densityAt(body, altitude)), body.name);
+      assert.ok(Number.isFinite(surfaceVelocityAt(body, altitude)), body.name);
+    }
+  }
+});
