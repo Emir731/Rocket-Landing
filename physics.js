@@ -34,5 +34,49 @@ export const densityAt=(b,h)=>{if(!b.atmosphere)return 0;const raw=finiteAltitud
 export const dynamicPressureAt=(b,h,speed)=>{const v=Number.isFinite(speed)?Math.max(0,speed):0;return .5*densityAt(b,h)*v*v;};
 export const dragForceAt=(b,h,speed)=>dynamicPressureAt(b,h,speed)*DRAG_COEFFICIENT*REFERENCE_AREA;
 export function createFlight(body,fuel=1200,engine='chemical'){const safeFuel=Number.isFinite(fuel)?Math.max(0,fuel):1200,selectedEngine=ENGINES[engine]?engine:'chemical';return{body,engine:selectedEngine,status:'ready',time:0,altitude:8000,vx:surfaceVelocityAt(body,8000),vy:-75,mass:800+safeFuel,fuel:safeFuel,throttle:0,pitch:0,x:0,events:['Flight computer ready · SI units · bounded 120 Hz maximum integration step'],touchdown:null};}
-function integrateStep(s,h){if(s.status!=='running'||h<=0)return s;s.throttle=Number.isFinite(s.throttle)?Math.max(0,Math.min(1,s.throttle)):0;s.pitch=Number.isFinite(s.pitch)?s.pitch:0;const b=s.body,e=ENGINES[s.engine]||ENGINES.chemical,g=gravityAt(b,s.altitude),rho=densityAt(b,s.altitude),surfaceVx=s.vx-surfaceVelocityAt(b,s.altitude),speed=Math.hypot(surfaceVx,s.vy),drag=dragForceAt(b,s.altitude,speed),dragX=speed>0?-drag*surfaceVx/speed/s.mass:0,dragY=speed>0?-drag*s.vy/speed/s.mass:0,initialMass=s.mass,burnRate=e.thrust*s.throttle/(e.isp*G0),burn=Math.min(s.fuel,burnRate*h);s.fuel=Math.max(0,s.fuel-burn);s.mass=Math.max(800,s.mass-burn);const propulsiveDeltaV=burn>0?e.isp*G0*Math.log(initialMass/s.mass):0,propulsiveAcceleration=propulsiveDeltaV/h,ax=dragX+propulsiveAcceleration*Math.sin(s.pitch),ay=dragY+propulsiveAcceleration*Math.cos(s.pitch)-g;s.vx+=ax*h;s.vy+=ay*h;s.x=(s.x||0)+surfaceVx*h;s.altitude+=s.vy*h;s.time+=h;if(s.fuel<=0){s.fuel=0;s.throttle=0;}if(b.solid!==false&&s.altitude<=0){s.altitude=0;s.throttle=0;const lateral=s.vx-surfaceVelocityAt(b,0);s.touchdown=Math.hypot(lateral,s.vy);s.status=Math.abs(s.vy)<=LANDING_LIMITS.verticalSpeed&&Math.abs(lateral)<=LANDING_LIMITS.horizontalSpeed&&Math.abs(s.pitch)<=LANDING_LIMITS.pitch?'landed':'crashed';s.events.unshift(s.status==='landed'?'Soft touchdown confirmed':'Impact outside landing limits');}if(b.solid===false){const relativeSpeedAfter=Math.hypot(s.vx-surfaceVelocityAt(b,s.altitude),s.vy),dynamicPressure=dynamicPressureAt(b,s.altitude,relativeSpeedAfter);if(dynamicPressure>PROBE_DYNAMIC_PRESSURE_LIMIT||s.altitude< -PROBE_DEPTH_LIMIT){s.status='probe-lost';s.events.unshift(dynamicPressure>PROBE_DYNAMIC_PRESSURE_LIMIT?'Probe limit reached · dynamic pressure limit exceeded':'Probe depth limit reached · no accessible solid surface');}}return s;}export function stepFlight(s,dt=1/60){if(!s||s.status!=='running'||!Number.isFinite(dt)||dt<=0||dt>10)return s;let remaining=dt;while(remaining>1e-10&&s.status==='running'){const h=Math.min(remaining,MAX_INTEGRATION_STEP);integrateStep(s,h);remaining-=h;}return s;}
+function integrateStep(s,h){
+  if(s.status!=='running'||h<=0)return s;
+  s.throttle=Number.isFinite(s.throttle)?Math.max(0,Math.min(1,s.throttle)):0;
+  s.pitch=Number.isFinite(s.pitch)?s.pitch:0;
+  const b=s.body,e=ENGINES[s.engine]||ENGINES.chemical;
+  const initial={altitude:s.altitude,vx:s.vx,vy:s.vy,x:s.x||0,time:s.time,fuel:s.fuel,mass:s.mass};
+  const g=gravityAt(b,s.altitude),speed=Math.hypot(s.vx-surfaceVelocityAt(b,s.altitude),s.vy);
+  const drag=dragForceAt(b,s.altitude,speed);
+  const dragX=speed>0?-drag*(s.vx-surfaceVelocityAt(b,s.altitude))/speed/s.mass:0;
+  const dragY=speed>0?-drag*s.vy/speed/s.mass:0;
+  const burnRate=e.thrust*s.throttle/(e.isp*G0),burn=Math.min(s.fuel,burnRate*h);
+  s.fuel=Math.max(0,s.fuel-burn);s.mass=Math.max(800,s.mass-burn);
+  const propulsiveDeltaV=burn>0?e.isp*G0*Math.log(initial.mass/s.mass):0;
+  const propulsiveAcceleration=propulsiveDeltaV/h;
+  const ax=dragX+propulsiveAcceleration*Math.sin(s.pitch);
+  const ay=dragY+propulsiveAcceleration*Math.cos(s.pitch)-g;
+  s.vx+=ax*h;s.vy+=ay*h;
+  const surfaceVx=s.vx-surfaceVelocityAt(b,s.altitude);
+  s.x=initial.x+surfaceVx*h;s.altitude+=s.vy*h;s.time+=h;
+  if(s.fuel<=0){s.fuel=0;s.throttle=0;}
+  if(b.solid!==false&&s.altitude<=0){
+    // Resolve ground contact inside the substep instead of using the overshot end state.
+    const denominator=initial.altitude-s.altitude;
+    const fraction=denominator>0?Math.max(0,Math.min(1,initial.altitude/denominator)):0;
+    const elapsed=h*fraction;
+    s.altitude=0;s.time=initial.time+elapsed;
+    s.vx=initial.vx+ax*elapsed;s.vy=initial.vy+ay*elapsed;
+    s.x=initial.x+surfaceVx*elapsed;
+    s.fuel=Math.max(0,initial.fuel-burn*fraction);s.mass=800+s.fuel;s.throttle=0;
+    const lateral=s.vx-surfaceVelocityAt(b,0);
+    s.touchdown=Math.hypot(lateral,s.vy);
+    s.status=Math.abs(s.vy)<=LANDING_LIMITS.verticalSpeed&&Math.abs(lateral)<=LANDING_LIMITS.horizontalSpeed&&Math.abs(s.pitch)<=LANDING_LIMITS.pitch?'landed':'crashed';
+    s.events.unshift(s.status==='landed'?'Soft touchdown confirmed':'Impact outside landing limits');
+  }
+  if(b.solid===false){
+    const relativeSpeedAfter=Math.hypot(s.vx-surfaceVelocityAt(b,s.altitude),s.vy);
+    const dynamicPressure=dynamicPressureAt(b,s.altitude,relativeSpeedAfter);
+    if(dynamicPressure>PROBE_DYNAMIC_PRESSURE_LIMIT||s.altitude< -PROBE_DEPTH_LIMIT){
+      s.status='probe-lost';
+      s.events.unshift(dynamicPressure>PROBE_DYNAMIC_PRESSURE_LIMIT?'Probe limit reached · dynamic pressure limit exceeded':'Probe depth limit reached · no accessible solid surface');
+    }
+  }
+  return s;
+}
+export function stepFlight(s,dt=1/60){if(!s||s.status!=='running'||!Number.isFinite(dt)||dt<=0||dt>10)return s;let remaining=dt;while(remaining>1e-10&&s.status==='running'){const h=Math.min(remaining,MAX_INTEGRATION_STEP);integrateStep(s,h);remaining-=h;}return s;}
 export function advanceFlight(s,seconds){if(!s||s.status!=='running'||!Number.isFinite(seconds)||seconds<=0||seconds>10)return s;let left=seconds;while(left>1e-9&&s.status==='running'){const dt=Math.min(1/60,left);stepFlight(s,dt);left-=dt;}return s;}
