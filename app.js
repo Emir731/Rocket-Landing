@@ -298,7 +298,7 @@ const bodySelect=$('body-select');WORLDS.forEach(b=>{const o=document.createElem
 let flight=createFlight(byId('mars')),flightRaf=0,last=0,scene3d=null;
 function logEvent(message,type=''){
  const tkMessages={
-  'Flight computer ready · SI units · fixed 60 Hz integration':'Uçuş kompýuteri taýýar · SI birlikleri · 60 Hz hasaplama',
+  'Flight computer ready · SI units · bounded 120 Hz maximum integration step':'Uçuş kompýuteri taýýar · SI birlikleri · 60 Hz hasaplama',
   'Descent clock started · manual throttle is live':'Düşüş başlady · itiş güýji el bilen dolandyrylýar',
   'Flight computer reset · vehicle ready':'Uçuş kompýuteri täzelendi · gämi taýýar',
   'Soft touchdown confirmed':'Ýumşak gonuş üstünlikli tamamlandy',
