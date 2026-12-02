@@ -81,3 +81,19 @@ test('language switch updates its accessible state and language label', async ()
   assert.ok(app.includes("sw.setAttribute('aria-checked',String(currentLanguage==='tk'))"));
   assert.ok(app.includes("sw.setAttribute('aria-label',currentLanguage==='en'?'Switch to Turkmen':'Switch to English')"));
 });
+
+
+test('document exposes language, responsive viewport, title and description metadata', async () => {
+  const html = await readFile(htmlUrl, 'utf8');
+  assert.match(html, /<html lang="tk">/);
+  assert.match(html, /<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">/);
+  assert.match(html, /<meta name="description" content="[^"]+">/);
+  assert.match(html, /<title>ORBITAL — Planetary Landing Simulator<\/title>/);
+});
+
+test('external links opened in a new tab prevent opener access', async () => {
+  const html = await readFile(htmlUrl, 'utf8');
+  const links = [...html.matchAll(/<a\b([^>]*target="_blank"[^>]*)>/gi)];
+  const unsafe = links.filter(([, attributes]) => !/\brel="[^"]*noopener[^"]*"/i.test(attributes));
+  assert.equal(unsafe.length, 0, 'External target=_blank links must include rel=noopener');
+});
