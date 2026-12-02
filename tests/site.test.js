@@ -135,3 +135,11 @@ test('changing fuel or engine while paused restores a startable ready state', as
   assert.match(app, /if\(flight\.status!=='running'\)reconfigureFlight\(Number\(e\.target\.value\),\$\('engine-select'\)\.value\)/);
   assert.match(app, /if\(flight\.status!=='running'\)reconfigureFlight\(Number\(\$\('fuel-range'\)\.value\),\$\('engine-select'\)\.value\)/);
 });
+
+
+test('3D scene resizing has a fallback when ResizeObserver is unavailable', async () => {
+  const app = await readFile(appUrl, 'utf8');
+  assert.match(app, /const resize=typeof ResizeObserver==='function'\?new ResizeObserver\(resizeScene\):null/);
+  assert.match(app, /else window\.addEventListener\('resize',resizeScene\)/);
+  assert.match(app, /else window\.removeEventListener\('resize',resizeScene\)/);
+});
