@@ -102,7 +102,7 @@ test('external links opened in a new tab prevent opener access', async () => {
 test('offscreen 3D scenes stop rendering and disconnect observers on teardown', async () => {
   const app = await readFile(appUrl, 'utf8');
   assert.match(app, /new IntersectionObserver\(entries=>\{isVisible=entries\.some\(entry=>entry\.isIntersecting\)/);
-  assert.match(app, /if\(document\.hidden\|\|!isVisible\)return/);
+  assert.match(app, /const startAnimation=\(\)=>\{if\(!disposed&&!document\.hidden&&isVisible&&!raf\)raf=requestAnimationFrame\(animate\);\}/);
   assert.match(app, /if\(visibilityObserver\)visibilityObserver\.disconnect\(\)/);
 });
 
