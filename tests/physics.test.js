@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  WORLDS, G0, ENGINES, PROBE_DYNAMIC_PRESSURE_LIMIT, gravityAt, densityAt, dynamicPressureAt, dragForceAt, DRAG_COEFFICIENT, REFERENCE_AREA, surfaceVelocityAt, createFlight, stepFlight, advanceFlight
+  WORLDS, G0, ENGINES, MAX_INTEGRATION_STEP, PROBE_DYNAMIC_PRESSURE_LIMIT, gravityAt, densityAt, dynamicPressureAt, dragForceAt, DRAG_COEFFICIENT, REFERENCE_AREA, surfaceVelocityAt, createFlight, stepFlight, advanceFlight
 } from '../physics.js';
 
 test('all 18 reference surface gravities agree with GM / R²', () => {
@@ -358,6 +358,31 @@ test('gas-giant probe terminates at the depth limit without claiming a landing',
   assert.equal(flight.touchdown, null);
 });
 
+
+
+test('internal integration step is bounded to at most 1/120 second', () => {
+  assert.ok(MAX_INTEGRATION_STEP > 0);
+  assert.ok(MAX_INTEGRATION_STEP <= 1 / 120);
+});
+
+test('trajectory remains stable when the requested frame interval is refined', () => {
+  const mars = WORLDS.find(world => world.id === 'mars');
+  const standard = createFlight(mars, 1_200, 'chemical');
+  const refined = createFlight(mars, 1_200, 'chemical');
+  for (const flight of [standard, refined]) {
+    flight.status = 'running';
+    flight.throttle = 0.2;
+    flight.pitch = 0.02;
+  }
+  for (let i = 0; i < 120 && standard.status === 'running'; i++) stepFlight(standard, 1 / 60);
+  for (let i = 0; i < 480 && refined.status === 'running'; i++) stepFlight(refined, 1 / 240);
+  assert.ok(Math.abs(standard.time - refined.time) < 1e-9);
+  assert.ok(Math.abs(standard.altitude - refined.altitude) < 0.5,
+    `altitude divergence: ${standard.altitude - refined.altitude} m`);
+  assert.ok(Math.abs(standard.vy - refined.vy) < 0.2,
+    `vertical velocity divergence: ${standard.vy - refined.vy} m/s`);
+  assert.ok(Math.abs(standard.mass - refined.mass) < 1e-6);
+});
 
 test('all 18 worlds keep flight state finite and conserve dry mass plus propellant', () => {
   for (const body of WORLDS) {
