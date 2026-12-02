@@ -39,3 +39,4 @@ Educational 2D point-mass flight model with a 3D visual layer. Not suitable for 
 - [NASA Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/)
 - [JPL Solar System Dynamics](https://ssd.jpl.nasa.gov/)
 - [NASA Solar System Exploration](https://science.nasa.gov/solar-system/)
+- [Planetary data provenance and assumptions](docs/planetary-data-provenance.md)
