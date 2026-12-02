@@ -178,3 +178,17 @@ test('physics lessons define the variables used in each displayed equation in bo
   assert.match(app, /Δv is the velocity change, m₀ initial mass/);
   assert.match(app, /q is dynamic pressure, ρ density/);
 });
+
+
+test('physics experiment exposes accessible world and altitude controls with live outputs', async () => {
+  const html = await readFile(htmlUrl, 'utf8');
+  const app = await readFile(appUrl, 'utf8');
+  for (const id of ['experiment-world', 'experiment-altitude', 'experiment-gravity', 'experiment-density', 'experiment-change']) {
+    assert.match(html, new RegExp(`id="${id}"`));
+  }
+  assert.match(html, /aria-live="polite"/);
+  assert.match(app, /function updatePhysicsExperiment\(\)/);
+  assert.match(app, /gravityAt\(body,altitude\)/);
+  assert.match(app, /densityAt\(body,altitude\)/);
+  assert.match(app, /updatePhysicsExperiment\(\);/);
+});
