@@ -398,7 +398,7 @@ test('all 18 worlds keep flight state finite and conserve dry mass plus propella
     flight.throttle = 0.35;
     flight.pitch = 0.04;
     for (let i = 0; i < 600 && flight.status === 'running'; i++) stepFlight(flight, 1 / 60);
-    for (const key of ['time', 'altitude', 'vx', 'vy', 'mass', 'fuel', 'x']) {
+    for (const key of ['time', 'altitude', 'vx', 'vy', 'mass', 'fuel', 'x', 'attitude', 'angularVelocity']) {
       assert.ok(Number.isFinite(flight[key]), `${body.name}: ${key}`);
     }
     assert.ok(flight.mass >= 800, body.name);
