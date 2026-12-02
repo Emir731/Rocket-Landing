@@ -4,6 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -33,6 +34,22 @@ jobs:
         with:
           path: .
           name: orbital-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Wait for Pages artifact registration
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: orbital-pages-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          endpoint="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts"
+          for attempt in {1..12}; do
+            if curl -fsS -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "${endpoint}" | jq -e --arg name "${ARTIFACT_NAME}" '.artifacts[]? | select(.name == $name)' >/dev/null; then
+              echo "Pages artifact is registered: ${ARTIFACT_NAME}"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Pages artifact did not become visible in the Actions API."
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@v4
         with:
