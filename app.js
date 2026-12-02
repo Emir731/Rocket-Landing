@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id),fmt=(n,d=1)=>Number(n).toLocaleString('e
 function initScene(el,mode='system'){
  if(!el)return null;
  let renderer;
- try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});}catch{return null;}
+ try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});}catch(error){el.classList.add('scene-unavailable');const fallback=document.createElement('div');fallback.className='scene-fallback';fallback.setAttribute('role','status');fallback.textContent='3D preview is unavailable in this browser. The flight controls and telemetry remain accessible.';el.appendChild(fallback);return null;}
  const system=mode==='system',hero=!system&&mode.hero===true,body=system?null:mode.body;
  const compact=window.innerWidth<700;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,hero?(compact?1.2:1.5):(compact?1.25:1.65)));
  renderer.setSize(el.clientWidth,el.clientHeight);
