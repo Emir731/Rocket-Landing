@@ -483,3 +483,12 @@ test('major satellite GM and mean radii match the cited JPL parameter table', ()
     assert.ok(Math.abs(body.g - body.mu / body.radius ** 2) < 0.00006, `${id} spherical-model gravity`);
   }
 });
+
+
+test('Mars atmospheric reference values match the cited NASA fact sheet', () => {
+  const mars = WORLDS.find(world => world.id === 'mars');
+  assert.equal(mars.density, 0.016);
+  assert.equal(mars.scaleHeight, 11_000);
+  assert.equal(mars.temp, 214);
+  assert.ok(Math.abs(densityAt(mars, mars.scaleHeight) / densityAt(mars, 0) - Math.exp(-1)) < 1e-12);
+});
