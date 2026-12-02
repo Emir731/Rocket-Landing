@@ -23,7 +23,7 @@ npm run check
 
 - 3D solar-system overview and interactive 3D lander scene (Three.js via jsDelivr).
 - 18 selectable worlds, including planets, moons and dwarf planets.
-- Fixed-step (1/60 s) point-mass descent model with altitude-dependent gravity, exponential atmospheric density, drag, variable vehicle mass, engine thrust, propellant depletion, body rotation and surface-relative lateral velocity.
+- Bounded-substep point-mass descent model (maximum internal step 1/120 s; 60 Hz presentation loop) with altitude-dependent gravity, a single-scale-height exponential atmospheric approximation, drag, variable vehicle mass, engine thrust, propellant depletion, body rotation and surface-relative lateral velocity.
 - Manual throttle, pitch, start/pause/reset and live telemetry for altitude, velocity, gravity, mass, propellant, atmospheric density and dynamic pressure.
 - Aerodynamic drag is derived from the same dynamic-pressure calculation shown in telemetry: D = q × Cd × A.
 - Accessible non-WebGL fallback keeps the mission controls and telemetry available when 3D rendering cannot initialize.
