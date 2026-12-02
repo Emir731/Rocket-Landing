@@ -296,7 +296,9 @@ function logEvent(message,type=''){
   'Flight computer reset · vehicle ready':'Uçuş kompýuteri täzelendi · gämi taýýar',
   'Soft touchdown confirmed':'Ýumşak gonuş üstünlikli tamamlandy',
   'Impact outside landing limits':'Gonuş çäklerinden daşarda ýere degildi',
-  'Probe limit reached · no accessible solid surface':'Zondyň çäk bahasyna ýetildi · elýeterli gaty ýüz ýok'
+  'Probe limit reached · no accessible solid surface':'Zondyň çäk bahasyna ýetildi · elýeterli gaty ýüz ýok',
+  'Probe limit reached · dynamic pressure limit exceeded':'Zondyň dinamiki basyş çäginden geçildi',
+  'Probe depth limit reached · no accessible solid surface':'Zondyň çuňluk çägine ýetildi · elýeterli gaty ýüz ýok'
  };
  const p=document.createElement('p');p.className='event '+type;
  const dot=document.createElement('i');p.append(dot);
