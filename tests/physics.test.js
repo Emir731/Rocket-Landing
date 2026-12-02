@@ -1,0 +1,103 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  WORLDS, G0, ENGINES, gravityAt, densityAt, createFlight, stepFlight
+} from '../physics.js';
+
+test('all 18 reference surface gravities agree with GM / R²', () => {
+  assert.equal(WORLDS.length, 18);
+  for (const body of WORLDS) {
+    const calculated = gravityAt(body, 0);
+    const relativeError = Math.abs(body.g - calculated) / calculated;
+    assert.ok(relativeError < 0.001, `${body.name}: stored ${body.g}, calculated ${calculated}`);
+  }
+});
+
+test('gravity decreases with altitude for every world', () => {
+  for (const body of WORLDS) {
+    assert.ok(gravityAt(body, 100_000) < gravityAt(body, 0), body.name);
+  }
+});
+
+test('atmospheric density is non-negative and decreases with altitude', () => {
+  for (const body of WORLDS) {
+    const surface = densityAt(body, 0);
+    const high = densityAt(body, 10_000);
+    assert.ok(surface >= 0, body.name);
+    assert.ok(high >= 0, body.name);
+    if (body.atmosphere) assert.ok(high < surface, body.name);
+    else assert.equal(surface, 0, body.name);
+  }
+});
+
+test('initial horizontal velocity matches the rotating surface at spawn altitude', () => {
+  for (const body of WORLDS) {
+    const flight = createFlight(body);
+    const surfaceVelocity = 2 * Math.PI * (body.radius + flight.altitude) / body.rotation;
+    assert.ok(Math.abs(flight.vx - surfaceVelocity) < 1e-9, body.name);
+    assert.equal(flight.mass, 800 + flight.fuel);
+  }
+});
+
+test('propellant consumption and vehicle mass remain consistent', () => {
+  const flight = createFlight(WORLDS.find(w => w.id === 'mars'), 1200, 'chemical');
+  flight.status = 'running';
+  flight.throttle = 0.5;
+  const initialFuel = flight.fuel;
+  stepFlight(flight, 1 / 60);
+  assert.ok(flight.fuel < initialFuel);
+  assert.ok(flight.fuel >= 0);
+  assert.ok(Math.abs(flight.mass - (800 + flight.fuel)) < 1e-8);
+});
+
+test('empty propellant forces throttle to zero', () => {
+  const flight = createFlight(WORLDS.find(w => w.id === 'mars'), 0, 'chemical');
+  flight.status = 'running';
+  flight.throttle = 1;
+  stepFlight(flight, 1 / 60);
+  assert.equal(flight.fuel, 0);
+  assert.equal(flight.throttle, 0);
+  assert.equal(flight.mass, 800);
+});
+
+test('a high-speed surface impact is not reported as a soft landing', () => {
+  const mars = WORLDS.find(w => w.id === 'mars');
+  const flight = createFlight(mars, 0);
+  flight.status = 'running';
+  flight.altitude = 0.01;
+  flight.vy = -10;
+  flight.vx = 2 * Math.PI * mars.radius / mars.rotation;
+  flight.throttle = 0;
+  stepFlight(flight, 1 / 60);
+  assert.equal(flight.status, 'crashed');
+  assert.ok(flight.touchdown > 3);
+});
+
+test('gas-giant descent ends as a probe limit, never a surface landing', () => {
+  const jupiter = WORLDS.find(w => w.id === 'jupiter');
+  const flight = createFlight(jupiter, 1200);
+  flight.status = 'running';
+  flight.altitude = -50_001;
+  stepFlight(flight, 1 / 60);
+  assert.equal(flight.status, 'probe-lost');
+  assert.equal(flight.touchdown, null);
+});
+
+test('non-positive time steps do not advance the flight', () => {
+  const flight = createFlight(WORLDS.find(w => w.id === 'earth'));
+  flight.status = 'running';
+  const before = { time: flight.time, altitude: flight.altitude, fuel: flight.fuel };
+  stepFlight(flight, 0);
+  assert.deepEqual(
+    { time: flight.time, altitude: flight.altitude, fuel: flight.fuel },
+    before
+  );
+});
+
+test('engine reference values are physically valid', () => {
+  for (const engine of Object.values(ENGINES)) {
+    assert.ok(engine.thrust > 0);
+    assert.ok(engine.isp > 0);
+  }
+  assert.ok(G0 > 9.8 && G0 < 9.81);
+});
