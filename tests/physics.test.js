@@ -139,15 +139,13 @@ test('flight controls are bounded before applying thrust', () => {
 });
 
 
-test('last propellant fraction scales thrust to the powered portion of a step', () => {
+test('partial propellant cutoff follows the rocket equation', () => {
   const body = WORLDS.find(w => w.id === 'mars');
   const flight = createFlight(body, 0.01, 'chemical');
   flight.status = 'running';
   flight.throttle = 1;
   const initialVerticalSpeed = flight.vy;
   const dt = 1 / 60;
-  const burnRate = ENGINES.chemical.thrust / (ENGINES.chemical.isp * G0);
-  const poweredTime = 0.01 / burnRate;
   const expectedFinalMass = 800;
   const expectedDeltaV = ENGINES.chemical.isp * G0 * Math.log((expectedFinalMass + 0.01) / expectedFinalMass);
   stepFlight(flight, dt);
@@ -220,4 +218,21 @@ test('advanceFlight consumes the full elapsed interval', () => {
   flight.status = 'running';
   advanceFlight(flight, 0.37);
   assert.ok(Math.abs(flight.time - 0.37) < 1e-9);
+});
+
+
+test('vacuum thrust delta-v matches the Tsiolkovsky rocket equation', () => {
+  const body = WORLDS.find(w => w.id === 'mercury');
+  const flight = createFlight(body, 1, 'chemical');
+  flight.status = 'running';
+  flight.throttle = 1;
+  const initialMass = flight.mass;
+  const initialVerticalSpeed = flight.vy;
+  const dt = 0.01;
+  const burn = ENGINES.chemical.thrust / (ENGINES.chemical.isp * G0) * dt;
+  const expectedDeltaV = ENGINES.chemical.isp * G0 * Math.log(initialMass / (initialMass - burn));
+  stepFlight(flight, dt);
+  const gravityDeltaV = gravityAt(body, 12000) * dt;
+  const measuredDeltaV = flight.vy - initialVerticalSpeed + gravityDeltaV;
+  assert.ok(Math.abs(measuredDeltaV - expectedDeltaV) < 1e-5);
 });
