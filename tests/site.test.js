@@ -172,7 +172,7 @@ test('physics lessons define the variables used in each displayed equation in bo
   for (const symbol of ['G —', 'M —', 'R —', 'h —', 'ṁ', 'Isp', 'g₀', 'Cd', 'Δv', 'm₀', 'm₁', 'q —']) {
     assert.ok(app.includes(symbol) || html.includes(symbol), `Missing equation variable explanation: ${symbol}`);
   }
-  assert.match(app, /G is the gravitational constant, M the body's mass/);
+  assert.match(app, /G is the gravitational constant, M the body’s mass/);
   assert.match(app, /F is thrust, ṁ propellant mass flow/);
   assert.match(app, /D is drag force, ρ density/);
   assert.match(app, /Δv is the velocity change, m₀ initial mass/);
