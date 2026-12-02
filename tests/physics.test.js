@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  WORLDS, G0, ENGINES, gravityAt, densityAt, createFlight, stepFlight, advanceFlight
+  WORLDS, G0, ENGINES, gravityAt, densityAt, surfaceVelocityAt, createFlight, stepFlight, advanceFlight
 } from '../physics.js';
 
 test('all 18 reference surface gravities agree with GM / R²', () => {
@@ -235,4 +235,12 @@ test('vacuum thrust delta-v matches the Tsiolkovsky rocket equation', () => {
   const gravityDeltaV = gravityAt(body, 12000) * dt;
   const measuredDeltaV = flight.vy - initialVerticalSpeed + gravityDeltaV;
   assert.ok(Math.abs(measuredDeltaV - expectedDeltaV) < 1e-5);
+});
+
+
+test('Mars surface rotation uses the displayed 25-degree mission latitude', () => {
+  const mars = WORLDS.find(w => w.id === 'mars');
+  const equatorial = 2 * Math.PI * mars.radius / mars.rotation;
+  const expected = equatorial * Math.cos(25 * Math.PI / 180);
+  assert.ok(Math.abs(surfaceVelocityAt(mars, 0) - expected) < 1e-12);
 });
