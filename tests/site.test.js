@@ -66,3 +66,17 @@ test('3D renderer failure provides a readable non-blocking fallback', async () =
   assert.match(app, /fallback\.setAttribute\('role','status'\)/);
   assert.match(app, /flight controls and telemetry remain accessible/);
 });
+
+
+test('generated planet cards expose an accessible name and keyboard support', async () => {
+  const app = await readFile(appUrl, 'utf8');
+  assert.match(app, /card\.setAttribute\('aria-label',`Select \$\{b\.name\} for the landing simulation`)/);
+  assert.match(app, /if\(e\.key==='Enter'\|\|e\.key===' '\)/);
+  assert.match(app, /card\.tabIndex=0/);
+});
+
+test('language switch updates its accessible state and language label', async () => {
+  const app = await readFile(appUrl, 'utf8');
+  assert.match(app, /sw\.setAttribute\('aria-checked',String\(currentLanguage==='tk'\)\)/);
+  assert.match(app, /sw\.setAttribute\('aria-label',currentLanguage==='en'\?'Switch to Turkmen':'Switch to English'\)/);
+});
