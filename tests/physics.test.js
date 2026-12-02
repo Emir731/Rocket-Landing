@@ -148,8 +148,8 @@ test('last propellant fraction scales thrust to the powered portion of a step', 
   const dt = 1 / 60;
   const burnRate = ENGINES.chemical.thrust / (ENGINES.chemical.isp * G0);
   const poweredTime = 0.01 / burnRate;
-  const expectedAverageThrust = ENGINES.chemical.thrust * poweredTime / dt;
-  const expectedDeltaV = expectedAverageThrust / 800 * dt;
+  const expectedFinalMass = 800;
+  const expectedDeltaV = ENGINES.chemical.isp * G0 * Math.log((expectedFinalMass + 0.01) / expectedFinalMass);
   stepFlight(flight, dt);
   const actualThrustDeltaV = flight.vy - initialVerticalSpeed + gravityAt(body, 12000) * dt;
   assert.ok(Math.abs(actualThrustDeltaV - expectedDeltaV) < 0.02);
