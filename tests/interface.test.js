@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const root = new URL('../', import.meta.url);
-const [html, app, css, physics] = await Promise.all([
+const [html, app, css, physics, readme] = await Promise.all([
   readFile(new URL('index.html', root), 'utf8'),
   readFile(new URL('app.js', root), 'utf8'),
   readFile(new URL('styles.css', root), 'utf8'),
-  readFile(new URL('physics.js', root), 'utf8')
+  readFile(new URL('physics.js', root), 'utf8'),
+  readFile(new URL('README.md', root), 'utf8')
 ]);
 
 test('document declares language, responsive viewport and a descriptive title', () => {
@@ -51,6 +52,14 @@ test('WebGL failure preserves a readable fallback message', () => {
 test('layout supports narrow screens and reduced-motion preferences', () => {
   assert.match(css, /@media\s*\(max-width:\s*560px\)/);
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+});
+
+test('methodology explains idealized attitude input in both languages', () => {
+  assert.match(html, /<strong>04<\/strong>/);
+  assert.match(app, /Pitch is an idealized direct input/);
+  assert.match(app, /Dolandyryş çaklamalary/);
+  assert.match(readme, /angular rate, moment of inertia, actuator response/);
+  assert.match(app, /SPHERICAL MODEL GRAVITY/);
 });
 
 test('mobile controls use larger touch targets and readable telemetry', () => {
