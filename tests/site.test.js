@@ -58,3 +58,11 @@ test('form controls have explicit labels or accessible names', async () => {
   }).map(([, tag, attributes]) => `${tag} ${attributes.match(/\bid="([^"]+)"/)?.[1] || '(no id)'}`);
   assert.deepEqual(unlabeled, [], `Unlabeled controls: ${unlabeled.join(', ')}`);
 });
+
+
+test('3D renderer failure provides a readable non-blocking fallback', async () => {
+  const app = await readFile(appUrl, 'utf8');
+  assert.match(app, /catch\(error\)\{el\.classList\.add\('scene-unavailable'\)/);
+  assert.match(app, /fallback\.setAttribute\('role','status'\)/);
+  assert.match(app, /flight controls and telemetry remain accessible/);
+});
