@@ -105,3 +105,11 @@ test('offscreen 3D scenes stop rendering and disconnect observers on teardown', 
   assert.match(app, /if\(document\.hidden\|\|!isVisible\)return/);
   assert.match(app, /if\(visibilityObserver\)visibilityObserver\.disconnect\(\)/);
 });
+
+
+test('offscreen scenes cancel animation frames instead of polling continuously', async () => {
+  const app = await readFile(appUrl, 'utf8');
+  assert.match(app, /const startAnimation=\(\)=>\{if\(!disposed&&!document\.hidden&&isVisible&&!raf\)raf=requestAnimationFrame\(animate\);\}/);
+  assert.match(app, /if\(raf\)\{cancelAnimationFrame\(raf\);raf=0;\}/);
+  assert.match(app, /document\.removeEventListener\('visibilitychange',onVisibilityChange\)/);
+});
