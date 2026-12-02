@@ -198,13 +198,16 @@ function initScene(el,mode='system'){
  controls.maxDistance=system?48:hero?24:22;
  if(!system)controls.target.set(0,hero?1.5:1,0);
  const resize=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);});resize.observe(el);
- let isVisible=true,visibilityObserver=null;
- if('IntersectionObserver' in window){isVisible=false;visibilityObserver=new IntersectionObserver(entries=>{isVisible=entries.some(entry=>entry.isIntersecting);},{rootMargin:'120px'});visibilityObserver.observe(el);}
- let raf=0,disposed=false;
- const animate=()=>{if(disposed)return;raf=requestAnimationFrame(animate);if(document.hidden||!isVisible)return;clock+=.016;animated.forEach(o=>o.rotation.y+=.00055);if(lander){lander.rotation.y=Math.sin(clock*.34)*.025;lander.rotation.z+=0;}
+ let isVisible=true,visibilityObserver=null,raf=0,disposed=false;
+ const animate=()=>{raf=0;if(disposed||document.hidden||!isVisible)return;clock+=.016;animated.forEach(o=>o.rotation.y+=.00055);if(lander){lander.rotation.y=Math.sin(clock*.34)*.025;lander.rotation.z+=0;}
   if(flame){flame.scale.set(.9+Math.sin(clock*13)*.09,.82+Math.sin(clock*19+.7)*.18,.9);coreFlame.visible=flame.visible;coreFlame.scale.y=.9+Math.sin(clock*23+1.2)*.2;if(engineLight)engineLight.intensity=flame.visible?3.6+Math.sin(clock*17)*.55:0;}
-  if(dust)dust.rotation.y+=.00022;if(controls)controls.update();renderer.render(scene,camera);
- };animate();
+  if(dust)dust.rotation.y+=.00022;if(controls)controls.update();renderer.render(scene,camera);raf=requestAnimationFrame(animate);
+ };
+ const startAnimation=()=>{if(!disposed&&!document.hidden&&isVisible&&!raf)raf=requestAnimationFrame(animate);};
+ const onVisibilityChange=()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}else startAnimation();};
+ document.addEventListener('visibilitychange',onVisibilityChange);
+ if('IntersectionObserver' in window){isVisible=false;visibilityObserver=new IntersectionObserver(entries=>{isVisible=entries.some(entry=>entry.isIntersecting);if(isVisible)startAnimation();else if(raf){cancelAnimationFrame(raf);raf=0;}},{rootMargin:'120px'});visibilityObserver.observe(el);}
+ startAnimation();
  return{
   update(state){
    if(!lander)return;
@@ -217,7 +220,7 @@ function initScene(el,mode='system'){
    flame.visible=active;coreFlame.visible=active;
    if(dust)dust.material.opacity=state.altitude<1600?.48:state.altitude<4500?.22:.1;
   },
-  destroy(){disposed=true;cancelAnimationFrame(raf);resize.disconnect();if(visibilityObserver)visibilityObserver.disconnect();if(controls)controls.dispose();const disposedGeometries=new Set(),disposedMaterials=new Set(),disposedTextures=new Set();scene.traverse(o=>{if(o.geometry&&!disposedGeometries.has(o.geometry)){disposedGeometries.add(o.geometry);o.geometry.dispose();}const mats=Array.isArray(o.material)?o.material:o.material?[o.material]:[];for(const m of mats){if(disposedMaterials.has(m))continue;disposedMaterials.add(m);for(const value of Object.values(m)){if(value&&value.isTexture&&!disposedTextures.has(value)){disposedTextures.add(value);value.dispose();}}m.dispose();}});renderer.dispose();renderer.domElement.remove();starGeo.dispose();}
+  destroy(){disposed=true;if(raf)cancelAnimationFrame(raf);raf=0;document.removeEventListener('visibilitychange',onVisibilityChange);resize.disconnect();if(visibilityObserver)visibilityObserver.disconnect();if(controls)controls.dispose();const disposedGeometries=new Set(),disposedMaterials=new Set(),disposedTextures=new Set();scene.traverse(o=>{if(o.geometry&&!disposedGeometries.has(o.geometry)){disposedGeometries.add(o.geometry);o.geometry.dispose();}const mats=Array.isArray(o.material)?o.material:o.material?[o.material]:[];for(const m of mats){if(disposedMaterials.has(m))continue;disposedMaterials.add(m);for(const value of Object.values(m)){if(value&&value.isTexture&&!disposedTextures.has(value)){disposedTextures.add(value);value.dispose();}}m.dispose();}});renderer.dispose();renderer.domElement.remove();starGeo.dispose();}
  };
 }
 const WORLD_TK={
