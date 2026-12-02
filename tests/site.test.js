@@ -28,3 +28,33 @@ test('simulation pauses when the browser tab is hidden', async () => {
   assert.match(app, /document\.addEventListener\('visibilitychange'/);
   assert.match(app, /flight\.status='paused'/);
 });
+
+
+test('all buttons expose an accessible name', async () => {
+  const html = await readFile(htmlUrl, 'utf8');
+  const buttons = [...html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)];
+  const unnamed = buttons.filter(([, attributes, contents]) => {
+    const visibleText = contents.replace(/<[^>]*>/g, '').replace(/&[^;]+;/g, '').trim();
+    return !/\baria-label\s*=/.test(attributes) && !/\btitle\s*=/.test(attributes) && !visibleText;
+  });
+  assert.equal(unnamed.length, 0, 'Every button must have visible text or an accessible label');
+});
+
+test('every internal navigation link targets an existing section', async () => {
+  const html = await readFile(htmlUrl, 'utf8');
+  const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
+  const targets = [...html.matchAll(/\bhref="#([^"]+)"/g)].map(match => match[1]);
+  const missing = [...new Set(targets.filter(target => !ids.has(target)))];
+  assert.deepEqual(missing, [], `Broken internal links: ${missing.join(', ')}`);
+});
+
+test('form controls have explicit labels or accessible names', async () => {
+  const html = await readFile(htmlUrl, 'utf8');
+  const controls = [...html.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)];
+  const unlabeled = controls.filter(([, tag, attributes]) => {
+    const id = attributes.match(/\bid="([^"]+)"/)?.[1];
+    const hasLabel = id && new RegExp(`<label[^>]*\\bfor=["']${id}["']`, 'i').test(html);
+    return !hasLabel && !/\baria-label\s*=/.test(attributes);
+  }).map(([, tag, attributes]) => `${tag} ${attributes.match(/\bid="([^"]+)"/)?.[1] || '(no id)'}`);
+  assert.deepEqual(unlabeled, [], `Unlabeled controls: ${unlabeled.join(', ')}`);
+});
