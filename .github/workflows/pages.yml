@@ -34,3 +34,23 @@ jobs:
           path: .
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Smoke-test deployed site and assets
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          page="${PAGE_URL%/}"
+          for attempt in {1..10}; do
+            if curl -fsS "$page/" -o /tmp/orbital.html; then
+              break
+            fi
+            if [ "$attempt" -eq 10 ]; then
+              echo "GitHub Pages did not become reachable after deployment."
+              exit 1
+            fi
+            sleep 6
+          done
+          grep -q 'ORBITAL — Planetary Landing Simulator' /tmp/orbital.html
+          for asset in app.js physics.js styles.css favicon.svg; do
+            curl -fsS "$page/$asset" -o /dev/null
+          done
