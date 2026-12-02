@@ -83,7 +83,8 @@ test('surface contact is resolved at the crossing time inside the integration su
   stepFlight(flight, dt);
   assert.equal(flight.altitude, 0);
   assert.ok(flight.time > 0 && flight.time < dt, `contact time was not interpolated: ${flight.time}`);
-  const expectedVy = -10 - gravityAt(mars, 0.01) * flight.time;
+  const dragAcceleration = dragForceAt(mars, 0.01, 10) / 800;
+  const expectedVy = -10 + (dragAcceleration - gravityAt(mars, 0.01)) * flight.time;
   assert.ok(Math.abs(flight.vy - expectedVy) < 1e-8);
   assert.equal(flight.mass, 800);
   assert.equal(flight.status, 'crashed');
