@@ -492,3 +492,51 @@ test('Mars atmospheric reference values match the cited NASA fact sheet', () => 
   assert.equal(mars.temp, 214);
   assert.ok(Math.abs(densityAt(mars, mars.scaleHeight) / densityAt(mars, 0) - Math.exp(-1)) < 1e-12);
 });
+
+
+test('inverse-square gravity falls to one quarter at twice the reference radius', () => {
+  for (const body of WORLDS) {
+    const surface = gravityAt(body, 0);
+    const oneRadiusUp = gravityAt(body, body.radius);
+    assert.ok(Math.abs(oneRadiusUp / surface - 0.25) < 1e-12, body.name);
+  }
+});
+
+test('exponential atmosphere loses one e-fold per scale height', () => {
+  for (const body of WORLDS.filter(world => world.atmosphere)) {
+    const ratio = densityAt(body, body.scaleHeight) / densityAt(body, 0);
+    assert.ok(Math.abs(ratio - Math.exp(-1)) < 1e-12, body.name);
+  }
+});
+
+test('dynamic pressure scales with the square of air-relative speed', () => {
+  for (const body of WORLDS.filter(world => world.atmosphere)) {
+    const q1 = dynamicPressureAt(body, 0, 100);
+    const q2 = dynamicPressureAt(body, 0, 200);
+    assert.ok(Math.abs(q2 / q1 - 4) < 1e-12, body.name);
+  }
+});
+
+test('vacuum free-fall agrees with the constant-gravity analytic limit', () => {
+  const moon = WORLDS.find(world => world.id === 'moon');
+  const flight = createFlight(moon, 0);
+  flight.status = 'running';
+  flight.altitude = 10_000;
+  flight.vy = 0;
+  const h0 = flight.altitude;
+  const g0 = gravityAt(moon, h0);
+  const dt = 0.25;
+  stepFlight(flight, dt);
+  const analyticVelocity = -g0 * dt;
+  const analyticAltitude = h0 - 0.5 * g0 * dt * dt;
+  assert.ok(Math.abs(flight.vy - analyticVelocity) < 0.0001, `velocity error: ${flight.vy - analyticVelocity}`);
+  assert.ok(Math.abs(flight.altitude - analyticAltitude) < 0.02, `altitude error: ${flight.altitude - analyticAltitude}`);
+});
+
+test('vacuum model has zero atmospheric drag on airless worlds', () => {
+  for (const body of WORLDS.filter(world => !world.atmosphere)) {
+    assert.equal(densityAt(body, 0), 0, body.name);
+    assert.equal(dynamicPressureAt(body, 0, 10_000), 0, body.name);
+    assert.equal(dragForceAt(body, 0, 10_000), 0, body.name);
+  }
+});
