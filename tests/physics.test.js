@@ -170,3 +170,54 @@ test('advanceFlight rejects non-finite and excessive elapsed times', () => {
   for (const seconds of [NaN, Infinity, -1, 10.01]) advanceFlight(flight, seconds);
   assert.equal(flight.time, 0);
 });
+
+
+test('gas-giant density and gravity increase below the reference radius', () => {
+  for (const body of WORLDS.filter(world => world.solid === false)) {
+    assert.ok(densityAt(body, -20_000) > densityAt(body, 0), body.name);
+    assert.ok(gravityAt(body, -20_000) > gravityAt(body, 0), body.name);
+  }
+});
+
+test('airless-world throttle produces upward acceleration', () => {
+  const moon = WORLDS.find(world => world.id === 'moon');
+  const coast = createFlight(moon, 1_200, 'chemical');
+  const powered = createFlight(moon, 1_200, 'chemical');
+  coast.status = powered.status = 'running';
+  powered.throttle = 1;
+  stepFlight(coast, 1 / 60);
+  stepFlight(powered, 1 / 60);
+  assert.ok(powered.vy > coast.vy);
+});
+
+test('pitch redirects thrust into horizontal acceleration', () => {
+  const moon = WORLDS.find(world => world.id === 'moon');
+  const vertical = createFlight(moon, 1_200, 'chemical');
+  const horizontal = createFlight(moon, 1_200, 'chemical');
+  vertical.status = horizontal.status = 'running';
+  vertical.throttle = horizontal.throttle = 1;
+  horizontal.pitch = Math.PI / 2;
+  stepFlight(vertical, 1 / 60);
+  stepFlight(horizontal, 1 / 60);
+  assert.ok(horizontal.vx > vertical.vx);
+});
+
+test('engine thrust scales down when propellant runs out mid-step', () => {
+  const moon = WORLDS.find(world => world.id === 'moon');
+  const almostEmpty = createFlight(moon, 0.001, 'chemical');
+  const empty = createFlight(moon, 0, 'chemical');
+  almostEmpty.status = empty.status = 'running';
+  almostEmpty.throttle = empty.throttle = 1;
+  stepFlight(almostEmpty, 0.05);
+  stepFlight(empty, 0.05);
+  const extraDeltaV = almostEmpty.vy - empty.vy;
+  assert.ok(extraDeltaV > 0);
+  assert.ok(extraDeltaV < 0.1, `unexpected cutoff impulse: ${extraDeltaV}`);
+});
+
+test('advanceFlight consumes the full elapsed interval', () => {
+  const flight = createFlight(WORLDS.find(world => world.id === 'mars'));
+  flight.status = 'running';
+  advanceFlight(flight, 0.37);
+  assert.ok(Math.abs(flight.time - 0.37) < 1e-9);
+});
