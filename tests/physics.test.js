@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  WORLDS, G0, ENGINES, gravityAt, densityAt, dynamicPressureAt, surfaceVelocityAt, createFlight, stepFlight, advanceFlight
+  WORLDS, G0, ENGINES, PROBE_DYNAMIC_PRESSURE_LIMIT, gravityAt, densityAt, dynamicPressureAt, surfaceVelocityAt, createFlight, stepFlight, advanceFlight
 } from '../physics.js';
 
 test('all 18 reference surface gravities agree with GM / R²', () => {
@@ -280,4 +280,17 @@ test('dynamic pressure safely ignores invalid speed values', () => {
   const earth = WORLDS.find(world => world.id === 'earth');
   assert.equal(dynamicPressureAt(earth, 0, NaN), 0);
   assert.equal(dynamicPressureAt(earth, 0, -50), 0);
+});
+
+
+test('gas-giant probe terminates at the declared dynamic-pressure limit', () => {
+  const jupiter = WORLDS.find(world => world.id === 'jupiter');
+  const flight = createFlight(jupiter);
+  flight.status = 'running';
+  flight.altitude = 0;
+  flight.vy = -5_100;
+  stepFlight(flight, 1 / 60);
+  assert.equal(flight.status, 'probe-lost');
+  assert.ok(flight.events[0].includes('dynamic pressure'));
+  assert.equal(PROBE_DYNAMIC_PRESSURE_LIMIT, 2_000_000);
 });
