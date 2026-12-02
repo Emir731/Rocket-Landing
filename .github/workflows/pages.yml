@@ -44,6 +44,8 @@ jobs:
           for attempt in {1..12}; do
             if curl -fsS -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "${endpoint}" | jq -e --arg name "${ARTIFACT_NAME}" '.artifacts[]? | select(.name == $name)' >/dev/null; then
               echo "Pages artifact is registered: ${ARTIFACT_NAME}"
+              echo "Allowing the Pages deployment service to observe the artifact."
+              sleep 20
               exit 0
             fi
             sleep 3
