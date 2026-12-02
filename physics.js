@@ -21,6 +21,7 @@ export const WORLDS=[
 {id:'ceres',name:'Ceres',kind:'Dwarf planet',radius:469700,mu:6.263e10,rotation:32668,g:.2839,atmosphere:false,density:0,scaleHeight:1,temp:167,colors:['#8c8984','#49494a','#c8c3bc'],description:'The largest object in the asteroid belt, with extremely weak surface gravity.'}
 ];
 export const byId=id=>WORLDS.find(w=>w.id===id)||WORLDS.find(w=>w.id==='mars');
+export const surfaceVelocityAt=(b,h)=>{const altitude=b.solid===false?h:Math.max(0,h);return 2*Math.PI*(b.radius+altitude)/b.rotation*Math.cos((b.latitude||0)*Math.PI/180);};
 export const gravityAt=(b,h)=>{const altitude=b.solid===false?Math.max(-b.radius+1,h):Math.max(0,h);return b.mu/Math.pow(b.radius+altitude,2);};
 export const densityAt=(b,h)=>{if(!b.atmosphere)return 0;const altitude=b.solid===false?h:Math.max(0,h);const exponent=Math.max(-50,Math.min(50,-altitude/Math.max(1,b.scaleHeight)));return b.density*Math.exp(exponent);};
 export function createFlight(body,fuel=1200,engine='chemical'){const safeFuel=Number.isFinite(fuel)?Math.max(0,fuel):1200,selectedEngine=ENGINES[engine]?engine:'chemical';return{body,engine:selectedEngine,status:'ready',time:0,altitude:12000,vx:surfaceVelocityAt(body,12000),vy:-75,mass:800+safeFuel,fuel:safeFuel,throttle:0,pitch:0,x:0,events:['Flight computer ready · SI units · fixed 60 Hz integration'],touchdown:null};}
