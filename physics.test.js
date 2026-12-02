@@ -13,3 +13,5 @@ test('negative timestep does not advance',()=>{const s=createFlight(byId('mars')
 test('unknown destination safely falls back to Mars',()=>assert.equal(byId('not-a-world').id,'mars'));
 
 test('downrange position integrates surface-relative horizontal motion',()=>{const s=createFlight(byId('mars'));assert.equal(s.x,0);s.status='running';s.pitch=Math.PI/9;s.throttle=1;advanceFlight(s,1);assert.ok(s.x>0);});
+
+test('descent begins at 8 km with rotation-matched horizontal velocity',()=>{for(const body of WORLDS){const s=createFlight(body);assert.equal(s.altitude,8000,body.id);assert.ok(Math.abs(s.vx-surfaceVelocityAt(body,8000))<1e-8,body.id);}});
