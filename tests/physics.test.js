@@ -423,3 +423,44 @@ test('all 18 worlds keep flight state finite and conserve dry mass plus propella
     assert.ok(Math.abs(flight.mass - (800 + flight.fuel)) < 1e-6, body.name);
   }
 });
+
+
+test('inverse-square gravity falls to one quarter at twice the body radius', () => {
+  for (const body of WORLDS) {
+    const surfaceGravity = gravityAt(body, 0);
+    const gravityAtOneRadiusAltitude = gravityAt(body, body.radius);
+    assert.ok(Math.abs(gravityAtOneRadiusAltitude / surfaceGravity - 0.25) < 1e-12, body.name);
+  }
+});
+
+test('exponential atmosphere falls to e^-1 of reference density after one scale height', () => {
+  for (const body of WORLDS.filter(world => world.atmosphere)) {
+    const ratio = densityAt(body, body.scaleHeight) / densityAt(body, 0);
+    assert.ok(Math.abs(ratio - Math.exp(-1)) < 1e-12, body.name);
+  }
+});
+
+test('vacuum and atmospheric trajectories differ only when atmospheric drag is present', () => {
+  const mars = WORLDS.find(world => world.id === 'mars');
+  const vacuumMars = { ...mars, atmosphere: false, density: 0 };
+  const atmospheric = createFlight(mars, 0);
+  const vacuum = createFlight(vacuumMars, 0);
+  for (const flight of [atmospheric, vacuum]) {
+    flight.status = 'running';
+    flight.vy = -250;
+    flight.throttle = 0;
+  }
+  stepFlight(atmospheric, 0.1);
+  stepFlight(vacuum, 0.1);
+  assert.ok(atmospheric.vy > vacuum.vy, 'atmospheric drag should oppose descent');
+  assert.ok(Math.abs(atmospheric.mass - vacuum.mass) < 1e-12);
+});
+
+test('reference area and drag coefficient preserve force dimensions through q × Cd × A', () => {
+  assert.ok(DRAG_COEFFICIENT > 0);
+  assert.ok(REFERENCE_AREA > 0);
+  const earth = WORLDS.find(world => world.id === 'earth');
+  const q = dynamicPressureAt(earth, 0, 100);
+  const force = dragForceAt(earth, 0, 100);
+  assert.ok(Math.abs(force / q - DRAG_COEFFICIENT * REFERENCE_AREA) < 1e-12);
+});
