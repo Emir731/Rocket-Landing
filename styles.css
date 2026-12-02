@@ -112,3 +112,17 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
  .lesson p{font-size:10px;line-height:1.75}
  .event{font-size:8px}
 }
+
+
+.experiment-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:30px;margin-top:18px;padding:clamp(20px,3vw,34px);border:1px solid #34474e;background:linear-gradient(145deg,#14232b,#0b141b)}
+.experiment-copy h3{max-width:560px;margin:0 0 12px;font:600 clamp(20px,2.4vw,30px)/1.2 var(--display)}
+.experiment-copy>p:last-child{max-width:560px;color:#9baaad;font-size:11px;line-height:1.9}
+.experiment-controls{display:grid;gap:10px;align-content:center}
+.experiment-controls label{color:#b7c5c7;font:9px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.experiment-controls select{width:100%;min-height:42px;padding:0 12px;border:1px solid #3b555b;background:#0a141b;color:#e6f0ef;font:12px var(--mono)}
+.experiment-controls input[type=range]{width:100%;accent-color:#83d7d1}
+.experiment-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.experiment-results>div{min-width:0;padding:12px 10px;border:1px solid #30464c;background:#0b171e}
+.experiment-results span{display:block;min-height:25px;color:#8fa2a6;font-size:8px;line-height:1.5}
+.experiment-results strong{display:block;margin-top:6px;color:#b9f6ec;font:12px var(--mono);overflow-wrap:anywhere}
+@media(max-width:760px){.experiment-panel{grid-template-columns:1fr;gap:18px}.experiment-results{grid-template-columns:1fr 1fr}.experiment-results>div:last-child{grid-column:1/-1}}
