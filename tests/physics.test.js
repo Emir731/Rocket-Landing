@@ -73,6 +73,22 @@ test('a high-speed surface impact is not reported as a soft landing', () => {
   assert.ok(flight.touchdown > 3);
 });
 
+test('surface contact is resolved at the crossing time inside the integration substep', () => {
+  const mars = WORLDS.find(world => world.id === 'mars');
+  const flight = createFlight(mars, 0);
+  flight.status = 'running';
+  flight.altitude = 0.01;
+  flight.vy = -10;
+  const dt = 1 / 60;
+  stepFlight(flight, dt);
+  assert.equal(flight.altitude, 0);
+  assert.ok(flight.time > 0 && flight.time < dt, `contact time was not interpolated: ${flight.time}`);
+  const expectedVy = -10 - gravityAt(mars, 0) * flight.time;
+  assert.ok(Math.abs(flight.vy - expectedVy) < 1e-8);
+  assert.equal(flight.mass, 800);
+  assert.equal(flight.status, 'crashed');
+});
+
 test('gas-giant descent ends as a probe limit, never a surface landing', () => {
   const jupiter = WORLDS.find(w => w.id === 'jupiter');
   const flight = createFlight(jupiter, 1200);
