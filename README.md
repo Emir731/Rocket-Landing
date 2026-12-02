@@ -23,7 +23,7 @@ Open `http://localhost:8000`.
 
 ## Model scope and limitations
 
-Educational 2D point-mass flight model with a 3D visual layer. Not suitable for real spacecraft design or operational use. Aerodynamics, heating, attitude dynamics, terrain, engine response and guidance are simplified. Planetary reference values are rounded; some small-body/exosphere atmosphere values are illustrative placeholders. Gas and ice giants have no accessible solid surface and are represented as atmospheric probe descents.
+Educational 2D point-mass flight model with a 3D visual layer. Not suitable for real spacecraft design or operational use. The body model is spherical: gravity uses GM/(R+h)^2 and excludes oblateness and centrifugal reduction of effective surface gravity. Mars starts at 25° N; other bodies use an equatorial reference latitude for rotational surface speed. Atmospheric drag uses an exponential density profile and fixed Cd=1.35, A=2.2 m². Propellant depletion and thrust impulse use the Tsiolkovsky rocket equation per integration step, with constant engine Isp. Heating, 6-DOF attitude dynamics, terrain collision, engine transients and guidance are not modelled. Planetary reference values are rounded; some small-body/exosphere atmosphere values are illustrative placeholders. Gas and ice giants have no accessible solid surface and are represented as atmospheric probe descents.
 
 ## References
 
