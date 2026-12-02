@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  WORLDS, G0, ENGINES, MAX_INTEGRATION_STEP, PROBE_DYNAMIC_PRESSURE_LIMIT, gravityAt, densityAt, dynamicPressureAt, dragForceAt, DRAG_COEFFICIENT, REFERENCE_AREA, surfaceVelocityAt, createFlight, stepFlight, advanceFlight
+  WORLDS, G0, ENGINES, MAX_INTEGRATION_STEP, LANDING_LIMITS, PROBE_DYNAMIC_PRESSURE_LIMIT, gravityAt, densityAt, dynamicPressureAt, dragForceAt, DRAG_COEFFICIENT, REFERENCE_AREA, surfaceVelocityAt, createFlight, stepFlight, advanceFlight
 } from '../physics.js';
 
 test('all 18 reference surface gravities agree with GM / R²', () => {
@@ -359,6 +359,13 @@ test('gas-giant probe terminates at the depth limit without claiming a landing',
 });
 
 
+
+test('touchdown envelope is explicit, finite and conservative', () => {
+  assert.equal(LANDING_LIMITS.verticalSpeed, 3);
+  assert.equal(LANDING_LIMITS.horizontalSpeed, 2);
+  assert.ok(Math.abs(LANDING_LIMITS.pitch - 12 * Math.PI / 180) < 1e-12);
+  assert.ok(Object.values(LANDING_LIMITS).every(Number.isFinite));
+});
 
 test('internal integration step is bounded to at most 1/120 second', () => {
   assert.ok(MAX_INTEGRATION_STEP > 0);
