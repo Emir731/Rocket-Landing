@@ -199,8 +199,8 @@ function initScene(el,mode='system'){
  if(!system)controls.target.set(0,hero?1.5:1,0);
  const resize=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);});resize.observe(el);
  let raf=0,disposed=false;
- const animate=()=>{if(disposed)return;raf=requestAnimationFrame(animate);clock+=.016;animated.forEach(o=>o.rotation.y+=.00055);if(lander){lander.rotation.y=Math.sin(clock*.34)*.025;lander.rotation.z+=0;}
-  if(flame){flame.scale.set(.9+Math.sin(clock*13)*.09,.72+Math.random()*.42,.9);coreFlame.visible=flame.visible;coreFlame.scale.y=.8+Math.random()*.5;if(engineLight)engineLight.intensity=flame.visible?4.2:0;}
+ const animate=()=>{if(disposed)return;raf=requestAnimationFrame(animate);if(document.hidden)return;clock+=.016;animated.forEach(o=>o.rotation.y+=.00055);if(lander){lander.rotation.y=Math.sin(clock*.34)*.025;lander.rotation.z+=0;}
+  if(flame){flame.scale.set(.9+Math.sin(clock*13)*.09,.82+Math.sin(clock*19+.7)*.18,.9);coreFlame.visible=flame.visible;coreFlame.scale.y=.9+Math.sin(clock*23+1.2)*.2;if(engineLight)engineLight.intensity=flame.visible?3.6+Math.sin(clock*17)*.55:0;}
   if(dust)dust.rotation.y+=.00022;if(controls)controls.update();renderer.render(scene,camera);
  };animate();
  return{
