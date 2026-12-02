@@ -119,7 +119,25 @@
     <article class="lesson"><span>03 / ATMOSPHERE</span><div class="equation">D = ½ ρv²CdA</div><h3>Howa garşylygy atmosfera bagly.</h3><p>Atmosferanyň dykyzlygy we otnositel tizlik aerodinamiki garşylygy kesgitleýär. D — garşylyk güýji, ρ — dykyzlyk, v — atmosfera görä tizlik, Cd — garşylyk koeffisiýenti, A — salgylanma meýdany.</p></article>
     <article class="lesson"><span>04 / LANDING</span><div class="equation">Δv = Ispg₀ ln(m₀/m₁)</div><h3>Her hereketiň öz bahasy bar.</h3><p>Raketa deňlemesi ýangyç massasyny gazanylýan tizlik üýtgemesi bilen baglanyşdyrýar. Δv — tizlik üýtgemesi, m₀ — başlangyç massa, m₁ — soňky massa; Isp we g₀ hereketlendirijiniň häsiýetlerini görkezýär.</p></article>
     <article class="lesson"><span>05 / DINAMIKI BASYŞ</span><div class="equation">q = ½ ρ v²</div><h3>Tizlik basyşy güýçli ýokarlandyrýar.</h3><p>Dinamiki basyş atmosfera dykyzlygyna we otnositel tizligiň kwadratyna bagly. q — dinamiki basyş, ρ — dykyzlyk, v — atmosfera görä tizlik.</p></article>
-  </div>
+  </d
+  <section class="experiment-panel" aria-labelledby="experiment-title">
+    <div class="experiment-copy">
+      <p class="eyebrow"><span class="eyebrow-line"></span> MODEL EXPLORER / 01</p>
+      <h3 id="experiment-title">Beýiklik agyrlyk güýjüni we atmosferany nähili üýtgedýär?</h3>
+      <p id="experiment-description">Bir dünýäni saýla we beýikligi üýtget. Modeliň matematiki netijelerini derrew deňeşdir; bu hakyky atmosfera ölçegi däl-de, ulanylýan ýönekeýleşdirilen formulalaryň netijesidir.</p>
+    </div>
+    <div class="experiment-controls">
+      <label for="experiment-world" id="experiment-world-label">Dünýä</label>
+      <select id="experiment-world" aria-label="Choose a world for the physics experiment"></select>
+      <label for="experiment-altitude" id="experiment-altitude-label">Beýiklik: <output id="experiment-altitude-value" for="experiment-altitude">0 km</output></label>
+      <input id="experiment-altitude" type="range" min="0" max="100000" step="500" value="0">
+      <div class="experiment-results" aria-live="polite">
+        <div><span id="experiment-gravity-label">Agyrlyk tizlenmesi</span><strong id="experiment-gravity">—</strong></div>
+        <div><span id="experiment-density-label">Atmosfera dykyzlygy</span><strong id="experiment-density">—</strong></div>
+        <div><span id="experiment-change-label">Ýüz derejesinden üýtgeşme</span><strong id="experiment-change">—</strong></div>
+      </div>
+    </div>
+  </section>iv>
 </section>
 
 <section class="mission-section section" id="missions">
