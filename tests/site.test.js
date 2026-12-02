@@ -151,3 +151,16 @@ test('WebGL fallback copy is available in Turkmen and English', async () => {
   assert.match(app, /fallback\.dataset\.fallbackTk=/);
   assert.match(app, /document\.querySelectorAll\('\.scene-fallback'\)/);
 });
+
+test('hero integration-step metric matches the physics engine and both translations', async () => {
+  const [html, app, physics] = await Promise.all([
+    readFile(htmlUrl, 'utf8'),
+    readFile(appUrl, 'utf8'),
+    readFile(new URL('../physics.js', import.meta.url), 'utf8')
+  ]);
+  assert.match(html, /<strong>1\/120 <i>s<\/i><\/strong><small>IŇ ULY FIZIKI ÄDIM<\/small>/);
+  assert.doesNotMatch(html, /≤120 <i>Hz<\/i>/);
+  assert.match(app, /'MAX INTEGRATION STEP'/);
+  assert.match(app, /'IŇ ULY FIZIKI ÄDIM'/);
+  assert.match(physics, /MAX_INTEGRATION_STEP=1\/120/);
+});
