@@ -33,7 +33,7 @@ test('atmospheric density is non-negative and decreases with altitude', () => {
 test('initial horizontal velocity matches the rotating surface at spawn altitude', () => {
   for (const body of WORLDS) {
     const flight = createFlight(body);
-    const surfaceVelocity = 2 * Math.PI * (body.radius + flight.altitude) / body.rotation;
+    const surfaceVelocity = surfaceVelocityAt(body, flight.altitude);
     assert.ok(Math.abs(flight.vx - surfaceVelocity) < 1e-9, body.name);
     assert.equal(flight.mass, 800 + flight.fuel);
   }
