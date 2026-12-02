@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  WORLDS, G0, ENGINES, PROBE_DYNAMIC_PRESSURE_LIMIT, gravityAt, densityAt, dynamicPressureAt, surfaceVelocityAt, createFlight, stepFlight, advanceFlight
+  WORLDS, G0, ENGINES, PROBE_DYNAMIC_PRESSURE_LIMIT, gravityAt, densityAt, dynamicPressureAt, dragForceAt, DRAG_COEFFICIENT, REFERENCE_AREA, surfaceVelocityAt, createFlight, stepFlight, advanceFlight
 } from '../physics.js';
 
 test('all 18 reference surface gravities agree with GM / R²', () => {
@@ -316,4 +316,20 @@ test('all world reference gravities match the spherical GM over radius-squared m
     const calculated = body.mu / (body.radius * body.radius);
     assert.ok(Math.abs(calculated - body.g) / body.g < 0.002, `${body.name}: catalogue g differs from GM/R²`);
   }
+});
+
+
+test('aerodynamic drag is derived from dynamic pressure and reference area', () => {
+  const earth = WORLDS.find(world => world.id === 'earth');
+  const q = dynamicPressureAt(earth, 0, 120);
+  assert.ok(Math.abs(dragForceAt(earth, 0, 120) - q * DRAG_COEFFICIENT * REFERENCE_AREA) < 1e-9);
+  assert.equal(dragForceAt(WORLDS.find(world => world.id === 'moon'), 0, 500), 0);
+});
+
+test('drag force scales with the square of relative speed', () => {
+  const titan = WORLDS.find(world => world.id === 'titan');
+  const drag100 = dragForceAt(titan, 0, 100);
+  const drag200 = dragForceAt(titan, 0, 200);
+  assert.ok(drag100 > 0);
+  assert.ok(Math.abs(drag200 / drag100 - 4) < 1e-12);
 });
