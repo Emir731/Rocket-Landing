@@ -87,3 +87,7 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
 @media(max-width:600px){.viewport-controls{left:10px;bottom:10px}.viewport-controls button{width:31px;height:30px}.scene-overlay{left:11px;right:11px;gap:6px;font-size:6px}.camera-hint{max-width:105px;text-align:right}}
 
 .planet-card:focus-visible{outline:2px solid var(--cyan);outline-offset:-3px}
+
+
+.scene-unavailable{display:grid;place-items:center;background:radial-gradient(ellipse at center,#17303a66,transparent 72%)}
+.scene-fallback{position:absolute;inset:0;display:grid;place-items:center;padding:clamp(20px,5vw,56px);color:var(--muted);font:12px/1.8 var(--mono);text-align:center;letter-spacing:.04em;pointer-events:none}
