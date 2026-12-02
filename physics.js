@@ -40,9 +40,10 @@ function integrateStep(s,h){
   s.pitch=Number.isFinite(s.pitch)?s.pitch:0;
   const b=s.body,e=ENGINES[s.engine]||ENGINES.chemical;
   const initial={altitude:s.altitude,vx:s.vx,vy:s.vy,x:s.x||0,time:s.time,fuel:s.fuel,mass:s.mass};
-  const g=gravityAt(b,s.altitude),speed=Math.hypot(s.vx-surfaceVelocityAt(b,s.altitude),s.vy);
+  const surfaceVx0=initial.vx-surfaceVelocityAt(b,initial.altitude);
+  const g=gravityAt(b,s.altitude),speed=Math.hypot(surfaceVx0,s.vy);
   const drag=dragForceAt(b,s.altitude,speed);
-  const dragX=speed>0?-drag*(s.vx-surfaceVelocityAt(b,s.altitude))/speed/s.mass:0;
+  const dragX=speed>0?-drag*surfaceVx0/speed/s.mass:0;
   const dragY=speed>0?-drag*s.vy/speed/s.mass:0;
   const burnRate=e.thrust*s.throttle/(e.isp*G0),burn=Math.min(s.fuel,burnRate*h);
   s.fuel=Math.max(0,s.fuel-burn);s.mass=Math.max(800,s.mass-burn);
@@ -51,8 +52,7 @@ function integrateStep(s,h){
   const ax=dragX+propulsiveAcceleration*Math.sin(s.pitch);
   const ay=dragY+propulsiveAcceleration*Math.cos(s.pitch)-g;
   s.vx+=ax*h;s.vy+=ay*h;
-  const surfaceVx=s.vx-surfaceVelocityAt(b,s.altitude);
-  s.x=initial.x+surfaceVx*h;s.altitude+=s.vy*h;s.time+=h;
+  s.x=initial.x+surfaceVx0*h;s.altitude+=s.vy*h;s.time+=h;
   if(s.fuel<=0){s.fuel=0;s.throttle=0;}
   if(b.solid!==false&&s.altitude<=0){
     // Resolve ground contact inside the substep instead of using the overshot end state.
@@ -61,7 +61,7 @@ function integrateStep(s,h){
     const elapsed=h*fraction;
     s.altitude=0;s.time=initial.time+elapsed;
     s.vx=initial.vx+ax*elapsed;s.vy=initial.vy+ay*elapsed;
-    s.x=initial.x+surfaceVx*elapsed;
+    s.x=initial.x+surfaceVx0*elapsed;
     s.fuel=Math.max(0,initial.fuel-burn*fraction);s.mass=800+s.fuel;s.throttle=0;
     const lateral=s.vx-surfaceVelocityAt(b,0);
     s.touchdown=Math.hypot(lateral,s.vy);
