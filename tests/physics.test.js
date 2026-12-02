@@ -101,3 +101,19 @@ test('engine reference values are physically valid', () => {
   }
   assert.ok(G0 > 9.8 && G0 < 9.81);
 });
+
+test('stepFlight integrates the entire requested interval using bounded substeps', () => {
+  const flight = createFlight(WORLDS.find(w => w.id === 'mars'));
+  flight.status = 'running';
+  stepFlight(flight, 0.1);
+  assert.ok(Math.abs(flight.time - 0.1) < 1e-10);
+});
+
+test('non-finite time steps are ignored safely', () => {
+  const flight = createFlight(WORLDS.find(w => w.id === 'earth'));
+  flight.status = 'running';
+  const before = flight.time;
+  stepFlight(flight, Infinity);
+  stepFlight(flight, NaN);
+  assert.equal(flight.time, before);
+});
