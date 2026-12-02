@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  WORLDS, G0, ENGINES, gravityAt, densityAt, surfaceVelocityAt, createFlight, stepFlight, advanceFlight
+  WORLDS, G0, ENGINES, gravityAt, densityAt, dynamicPressureAt, surfaceVelocityAt, createFlight, stepFlight, advanceFlight
 } from '../physics.js';
 
 test('all 18 reference surface gravities agree with GM / R²', () => {
@@ -258,4 +258,26 @@ test('world catalogue has unique IDs and valid physical reference parameters', (
     assert.ok(Number.isFinite(body.latitude || 0), body.name);
     assert.ok(Math.abs(body.latitude || 0) <= 90, body.name);
   }
+});
+
+
+test('dynamic pressure is zero in vacuum and scales with speed squared', () => {
+  const moon = WORLDS.find(world => world.id === 'moon');
+  const mars = WORLDS.find(world => world.id === 'mars');
+  assert.equal(dynamicPressureAt(moon, 0, 500), 0);
+  const q100 = dynamicPressureAt(mars, 0, 100);
+  const q200 = dynamicPressureAt(mars, 0, 200);
+  assert.ok(q100 > 0);
+  assert.ok(Math.abs(q200 / q100 - 4) < 1e-12);
+});
+
+test('dynamic pressure increases deeper in a gas-giant atmosphere', () => {
+  const saturn = WORLDS.find(world => world.id === 'saturn');
+  assert.ok(dynamicPressureAt(saturn, -20_000, 100) > dynamicPressureAt(saturn, 0, 100));
+});
+
+test('dynamic pressure safely ignores invalid speed values', () => {
+  const earth = WORLDS.find(world => world.id === 'earth');
+  assert.equal(dynamicPressureAt(earth, 0, NaN), 0);
+  assert.equal(dynamicPressureAt(earth, 0, -50), 0);
 });
