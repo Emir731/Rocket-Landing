@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  WORLDS, G0, ENGINES, gravityAt, densityAt, createFlight, stepFlight
+  WORLDS, G0, ENGINES, gravityAt, densityAt, createFlight, stepFlight, advanceFlight
 } from '../physics.js';
 
 test('all 18 reference surface gravities agree with GM / R²', () => {
@@ -136,4 +136,37 @@ test('flight controls are bounded before applying thrust', () => {
   stepFlight(flight, 1 / 60);
   assert.equal(flight.throttle, 1);
   assert.equal(flight.pitch, 0);
+});
+
+
+test('last propellant fraction scales thrust to the powered portion of a step', () => {
+  const body = WORLDS.find(w => w.id === 'mars');
+  const flight = createFlight(body, 0.01, 'chemical');
+  flight.status = 'running';
+  flight.throttle = 1;
+  const initialVerticalSpeed = flight.vy;
+  const dt = 1 / 60;
+  const burnRate = ENGINES.chemical.thrust / (ENGINES.chemical.isp * G0);
+  const poweredTime = 0.01 / burnRate;
+  const expectedAverageThrust = ENGINES.chemical.thrust * poweredTime / dt;
+  const expectedDeltaV = expectedAverageThrust / 800 * dt;
+  stepFlight(flight, dt);
+  const actualThrustDeltaV = flight.vy - initialVerticalSpeed + gravityAt(body, 12000) * dt;
+  assert.ok(Math.abs(actualThrustDeltaV - expectedDeltaV) < 0.02);
+  assert.equal(flight.fuel, 0);
+  assert.equal(flight.throttle, 0);
+});
+
+test('stepFlight rejects non-finite, non-positive and excessive intervals', () => {
+  const flight = createFlight(WORLDS.find(w => w.id === 'earth'));
+  flight.status = 'running';
+  for (const dt of [0, -1, NaN, Infinity, 10.01]) stepFlight(flight, dt);
+  assert.equal(flight.time, 0);
+});
+
+test('advanceFlight rejects non-finite and excessive elapsed times', () => {
+  const flight = createFlight(WORLDS.find(w => w.id === 'earth'));
+  flight.status = 'running';
+  for (const seconds of [NaN, Infinity, -1, 10.01]) advanceFlight(flight, seconds);
+  assert.equal(flight.time, 0);
 });
