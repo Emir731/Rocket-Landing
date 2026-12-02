@@ -117,3 +117,23 @@ test('non-finite time steps are ignored safely', () => {
   stepFlight(flight, NaN);
   assert.equal(flight.time, before);
 });
+
+test('flight setup sanitizes invalid fuel and unknown engine selections', () => {
+  const body = WORLDS.find(w => w.id === 'mars');
+  const negativeFuel = createFlight(body, -50, 'unknown');
+  const invalidFuel = createFlight(body, NaN, 'chemical');
+  assert.equal(negativeFuel.fuel, 0);
+  assert.equal(negativeFuel.mass, 800);
+  assert.equal(negativeFuel.engine, 'chemical');
+  assert.equal(invalidFuel.fuel, 1200);
+});
+
+test('flight controls are bounded before applying thrust', () => {
+  const flight = createFlight(WORLDS.find(w => w.id === 'mars'));
+  flight.status = 'running';
+  flight.throttle = 4;
+  flight.pitch = NaN;
+  stepFlight(flight, 1 / 60);
+  assert.equal(flight.throttle, 1);
+  assert.equal(flight.pitch, 0);
+});
