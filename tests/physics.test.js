@@ -149,7 +149,7 @@ test('partial propellant cutoff follows the rocket equation', () => {
   const expectedFinalMass = 800;
   const expectedDeltaV = ENGINES.chemical.isp * G0 * Math.log((expectedFinalMass + 0.01) / expectedFinalMass);
   stepFlight(flight, dt);
-  const actualThrustDeltaV = flight.vy - initialVerticalSpeed + gravityAt(body, 12000) * dt;
+  const actualThrustDeltaV = flight.vy - initialVerticalSpeed + gravityAt(body, 8000) * dt;
   assert.ok(Math.abs(actualThrustDeltaV - expectedDeltaV) < 0.02);
   assert.equal(flight.fuel, 0);
   assert.equal(flight.throttle, 0);
@@ -232,7 +232,7 @@ test('vacuum thrust delta-v matches the Tsiolkovsky rocket equation', () => {
   const burn = ENGINES.chemical.thrust / (ENGINES.chemical.isp * G0) * dt;
   const expectedDeltaV = ENGINES.chemical.isp * G0 * Math.log(initialMass / (initialMass - burn));
   stepFlight(flight, dt);
-  const gravityDeltaV = gravityAt(body, 12000) * dt;
+  const gravityDeltaV = gravityAt(body, 8000) * dt;
   const measuredDeltaV = flight.vy - initialVerticalSpeed + gravityDeltaV;
   assert.ok(Math.abs(measuredDeltaV - expectedDeltaV) < 1e-5);
 });
