@@ -213,7 +213,7 @@ function initScene(el,mode='system'){
  return{
   update(state){
    if(!lander)return;
-   const altitudeRatio=THREE.MathUtils.clamp(state.altitude/12000,0,1);
+   const altitudeRatio=THREE.MathUtils.clamp(state.altitude/8000,0,1);
    lander.position.y=1.22+Math.pow(altitudeRatio,.48)*7.2;
    lander.position.x=THREE.MathUtils.clamp((state.x||0)/2600,-4.8,4.8);
    lander.rotation.z=-state.pitch*.72;
