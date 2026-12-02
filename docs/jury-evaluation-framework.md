@@ -95,8 +95,8 @@ This is a repeatable **simulated review rubric**, not a claim that real people r
 
 ### 6. Generalist teacher — classroom science, experimental method and assessment
 **Level:** Non-specialist science teacher; understands school-level experimental design but not advanced aerospace dynamics.  
-**Main focus:** Whether the simulator teaches cause and effect and distinguishes experiment from proof.  
-**Question types:** Hypothesis formation, controlled-variable reasoning, repeatability, evidence quality, limitations.
+**Main focus:** Whether the simulator teaches cause and effect, supports fair experiments, and produces observable learning.  
+**Question types:** Hypothesis formation, controlled-variable reasoning, repeatability, evidence quality, learning outcomes.
 
 1. Can a learner form a testable hypothesis before changing throttle?
 2. Can one variable be changed while the others remain fixed?
@@ -104,19 +104,10 @@ This is a repeatable **simulated review rubric**, not a claim that real people r
 4. Are observations separated from interpretations and assumptions?
 5. Does the model make clear that a simulation is not experimental confirmation?
 6. Are failure states explained in terms of the actual model thresholds?
-7. Can a learner identify which force dominates in a near-vacuum descent?
+7. Can a student identify which force dominates in a near-vacuum descent?
 8. Does the site explain why atmospheric drag can help braking but also increase dynamic pressure?
-9. Are uncertainty and approximation communicated without overwhelming beginners?
-10. Is there a clear, repeatable classroom exercise with an expected scientific observation?
-
-11. What specific learning outcome should a student achieve after using the simulator?
-12. Does the project ask learners to predict an outcome before running a scenario?
-13. Can students justify why a landing failed using measured telemetry?
-14. Is there a way to compare predictions with actual simulated outcomes?
-15. Can a student transfer the inverse-square gravity idea to a new planet?
-16. Are the mission goals educationally meaningful rather than arbitrary score chasing?
-17. Does the project distinguish conceptual understanding from fast reactions?
-18. What observable evidence would convince a teacher that learning occurred?
+9. Is there a repeatable classroom exercise with an expected observation and a way to compare prediction against outcome?
+10. What observable evidence would convince a teacher that students understood the inverse-square law, rather than merely learned to operate the controls?
 
 ### 7. Generalist teacher — language, communication and terminology
 **Level:** Non-specialist language teacher; highly critical of confusing or inconsistent terminology.  
