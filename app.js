@@ -7,9 +7,9 @@ function initScene(el,mode='system'){
  let renderer;
  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});}catch{return null;}
  const system=mode==='system',hero=!system&&mode.hero===true,body=system?null:mode.body;
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,hero?1.5:1.8));
+ const compact=window.innerWidth<700;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,hero?(compact?1.2:1.5):(compact?1.25:1.65)));
  renderer.setSize(el.clientWidth,el.clientHeight);
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.shadowMap.enabled=!compact&&!system&&!hero;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
  renderer.toneMappingExposure=1.18;
@@ -76,7 +76,7 @@ function initScene(el,mode='system'){
    for(const cr of craters){const dx=x-cr.x,dz=z-cr.z,dist=Math.hypot(dx,dz),q=dist/cr.r;if(q<2.2){h-=cr.d*Math.exp(-(q*q)*2.4);h+=cr.d*.36*Math.exp(-Math.pow((q-1)/.13,2));}}
    return h;
   };
-  const surfaceGeo=new THREE.PlaneGeometry(100,52,500,180);surfaceGeo.rotateX(-Math.PI/2);
+  const surfaceGeo=new THREE.PlaneGeometry(100,52,compact?260:500,compact?96:180);surfaceGeo.rotateX(-Math.PI/2);
   const surfacePos=surfaceGeo.attributes.position,terrainColors=[];
   const low=new THREE.Color(body.colors[1]),mid=new THREE.Color(body.colors[0]),high=new THREE.Color(body.colors[2]);
   for(let i=0;i<surfacePos.count;i++){
@@ -169,12 +169,14 @@ function initScene(el,mode='system'){
   lander.traverse(o=>{if(o.isMesh)o.castShadow=true;});
   // Foreground boulders and eroded crater rims, placed on the height field.
   const terrain=new THREE.Group();root.add(terrain);
-  for(let i=0;i<190;i++){
+  const rockCount=compact?100:190,rockGeo=new THREE.IcosahedronGeometry(1,0),rockMat=new THREE.MeshStandardMaterial({color:0x786456,roughness:1,flatShading:true}),rocks=new THREE.InstancedMesh(rockGeo,rockMat,rockCount),rockDummy=new THREE.Object3D();
+  for(let i=0;i<rockCount;i++){
    const x=(rand()-.5)*34,z=2+(rand()-.5)*12,size=.035+rand()*.16;
-   const rock=new THREE.Mesh(new THREE.IcosahedronGeometry(size,rand()>.72?1:0),new THREE.MeshStandardMaterial({color:rand()>.55?0x9b7058:rand()>.5?0x6d625a:0x554b45,roughness:1,flatShading:true}));
-   rock.position.set(x,-.36+terrainHeight(x,z)+size*.35,z);
-   rock.scale.set(.8+rand()*1.8,.38+rand()*.7,.7+rand()*1.5);terrain.add(rock);
+   rockDummy.position.set(x,-.36+terrainHeight(x,z)+size*.35,z);
+   rockDummy.scale.set(size*(.8+rand()*1.8),size*(.38+rand()*.7),size*(.7+rand()*1.5));
+   rockDummy.rotation.set(rand()*.5,rand()*Math.PI,rand()*.5);rockDummy.updateMatrix();rocks.setMatrixAt(i,rockDummy.matrix);
   }
+  rocks.instanceMatrix.needsUpdate=true;terrain.add(rocks);
   for(const cr of craters.slice(0,18)){
    const rimMesh=new THREE.Mesh(new THREE.TorusGeometry(cr.r,.035+cr.r*.025,8,48),new THREE.MeshStandardMaterial({color:body.colors[1],roughness:1,transparent:true,opacity:.55}));
    rimMesh.rotation.x=Math.PI/2;rimMesh.position.set(cr.x,-.34+terrainHeight(cr.x,cr.z)+.025,cr.z);rimMesh.scale.set(1,.72,1);terrain.add(rimMesh);
@@ -306,6 +308,7 @@ function selectBody(){const b=byId(bodySelect.value);flight=createFlight(b,Numbe
 function frame(t){if(!last)last=t;const dt=Math.min((t-last)/1000,.12);last=t;if(flight.status==='running'){advanceFlight(flight,dt);updateTelemetry();if(flight.status!=='running'){logEvent(flight.events[0],flight.status==='landed'?'success':'warning');$('start-btn').disabled=true;$('pause-btn').disabled=true;}}if(scene3d)scene3d.update(flight);requestAnimationFrame(frame);}
 $('body-select').addEventListener('change',selectBody);$('fuel-range').addEventListener('input',e=>{$('fuel-output').textContent=Number(e.target.value).toLocaleString()+' kg';if(flight.status!=='running'){flight=createFlight(flight.body,Number(e.target.value),$('engine-select').value);updateTelemetry();}});$('engine-select').addEventListener('change',()=>{if(flight.status!=='running'){flight=createFlight(flight.body,Number($('fuel-range').value),$('engine-select').value);updateTelemetry();}});$('throttle-range').addEventListener('input',e=>{flight.throttle=Number(e.target.value)/100;$('throttle-output').textContent=e.target.value+'%';});$('pitch-range').addEventListener('input',e=>{flight.pitch=Number(e.target.value)*Math.PI/180;$('pitch-output').textContent=e.target.value+'°';});
 $('start-btn').addEventListener('click',()=>{if(flight.status==='ready'){flight.status='running';$('start-btn').disabled=true;$('pause-btn').disabled=false;logEvent('Descent clock started · manual throttle is live');}});$('pause-btn').addEventListener('click',()=>{if(flight.status==='running'){flight.status='paused';$('pause-btn').textContent=currentLanguage==='tk'?'Dowam et':'Resume';$('start-btn').disabled=true;}else if(flight.status==='paused'){flight.status='running';$('pause-btn').textContent=currentLanguage==='tk'?'Duruz':'Pause';$('start-btn').disabled=true;}updateTelemetry();});$('reset-btn').addEventListener('click',()=>{flight=createFlight(byId(bodySelect.value),Number($('fuel-range').value),$('engine-select').value);$('events').innerHTML='';logEvent('Flight computer reset · vehicle ready');$('start-btn').disabled=false;$('pause-btn').disabled=true;$('pause-btn').textContent=currentLanguage==='tk'?'Duruz':'Pause';updateTelemetry();renderLanguageWorlds();});$('mars-mission').addEventListener('click',()=>{bodySelect.value='mars';selectBody();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(flight.status==='running'){flight.status='paused';$('pause-btn').disabled=false;$('pause-btn').textContent=currentLanguage==='tk'?'Dowam et':'Resume';$('start-btn').disabled=true;updateTelemetry();logEvent('Simulation paused because the page is hidden','warning');}}else{last=0;}});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.code==='Space'){e.preventDefault();if(flight.status==='ready')$('start-btn').click();else $('pause-btn').click();}if(e.code==='KeyR')$('reset-btn').click();if(e.code==='ArrowUp'||e.code==='ArrowDown'){const el=$('throttle-range');el.value=Math.max(0,Math.min(100,Number(el.value)+(e.code==='ArrowUp'?5:-5)));el.dispatchEvent(new Event('input'));}});
 $('menu-toggle').addEventListener('click',()=>{const open=$('main-nav').classList.toggle('open');$('menu-toggle').setAttribute('aria-expanded',String(open));$('menu-toggle').setAttribute('aria-label',open?(currentLanguage==='tk'?'Menýuny ýap':'Close menu'):(currentLanguage==='tk'?'Menýuny aç':'Open menu'));});document.querySelectorAll('#main-nav a').forEach(a=>a.addEventListener('click',()=>{$('main-nav').classList.remove('open');$('menu-toggle').setAttribute('aria-expanded','false');}));
 const heroScene=initScene($('solar-canvas'),{body:byId('mars'),hero:true});selectBody();applyLanguage('tk');requestAnimationFrame(frame);
