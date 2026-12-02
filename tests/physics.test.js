@@ -294,3 +294,26 @@ test('gas-giant probe terminates at the declared dynamic-pressure limit', () => 
   assert.ok(flight.events[0].includes('dynamic pressure'));
   assert.equal(PROBE_DYNAMIC_PRESSURE_LIMIT, 2_000_000);
 });
+
+
+test('gas-giant pressure cutoff uses the updated state after integration', () => {
+  const jupiter = WORLDS.find(world => world.id === 'jupiter');
+  const flight = createFlight(jupiter);
+  flight.status = 'running';
+  flight.altitude = 0;
+  flight.vy = -5_100;
+  stepFlight(flight, 1 / 60);
+  const relativeSpeed = Math.hypot(
+    flight.vx - surfaceVelocityAt(jupiter, flight.altitude),
+    flight.vy
+  );
+  const pressure = dynamicPressureAt(jupiter, flight.altitude, relativeSpeed);
+  assert.equal(flight.status, pressure > PROBE_DYNAMIC_PRESSURE_LIMIT ? 'probe-lost' : 'running');
+});
+
+test('all world reference gravities match the spherical GM over radius-squared model', () => {
+  for (const body of WORLDS) {
+    const calculated = body.mu / (body.radius * body.radius);
+    assert.ok(Math.abs(calculated - body.g) / body.g < 0.002, `${body.name}: catalogue g differs from GM/R²`);
+  }
+});
