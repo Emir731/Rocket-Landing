@@ -113,3 +113,17 @@ test('offscreen scenes cancel animation frames instead of polling continuously',
   assert.match(app, /if\(raf\)\{cancelAnimationFrame\(raf\);raf=0;\}/);
   assert.match(app, /document\.removeEventListener\('visibilitychange',onVisibilityChange\)/);
 });
+
+
+test('flight animation is scheduled only for active descent', async () => {
+  const app = await readFile(appUrl, 'utf8');
+  assert.match(app, /function startFlightLoop\(\)\{if\(!flightRaf&&flight\.status==='running'\)/);
+  assert.match(app, /function stopFlightLoop\(\)\{if\(flightRaf\)cancelAnimationFrame\(flightRaf\)/);
+  assert.match(app, /flight\.status='paused';stopFlightLoop\(\)/);
+  assert.ok(!app.endsWith('requestAnimationFrame(frame);'));
+});
+
+test('lander view is synchronized after selecting, reconfiguring or resetting a world', async () => {
+  const app = await readFile(appUrl, 'utf8');
+  assert.ok((app.match(/if\(scene3d\)scene3d\.update\(flight\)/g) || []).length >= 4);
+});
