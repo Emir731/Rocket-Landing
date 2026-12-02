@@ -244,3 +244,18 @@ test('Mars surface rotation uses the displayed 25-degree mission latitude', () =
   const expected = equatorial * Math.cos(25 * Math.PI / 180);
   assert.ok(Math.abs(surfaceVelocityAt(mars, 0) - expected) < 1e-12);
 });
+
+
+test('world catalogue has unique IDs and valid physical reference parameters', () => {
+  const ids = WORLDS.map(body => body.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const body of WORLDS) {
+    assert.ok(body.radius > 0, body.name);
+    assert.ok(body.mu > 0, body.name);
+    assert.ok(Number.isFinite(body.rotation) && body.rotation !== 0, body.name);
+    assert.ok(Number.isFinite(body.density) && body.density >= 0, body.name);
+    assert.ok(Number.isFinite(body.scaleHeight) && body.scaleHeight > 0, body.name);
+    assert.ok(Number.isFinite(body.latitude || 0), body.name);
+    assert.ok(Math.abs(body.latitude || 0) <= 90, body.name);
+  }
+});
