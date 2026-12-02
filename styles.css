@@ -91,3 +91,24 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
 
 .scene-unavailable{display:grid;place-items:center;background:radial-gradient(ellipse at center,#17303a66,transparent 72%)}
 .scene-fallback{position:absolute;inset:0;display:grid;place-items:center;padding:clamp(20px,5vw,56px);color:var(--muted);font:12px/1.8 var(--mono);text-align:center;letter-spacing:.04em;pointer-events:none}
+
+
+/* Mobile touch-target and telemetry legibility refinements */
+@media(max-width:560px){
+ .language-switch{height:44px}
+ .menu-toggle{width:44px;height:44px}
+ .viewport-controls{gap:7px}
+ .viewport-controls button{width:40px;height:40px}
+ .display-top{font-size:7px}
+ .scene-overlay{font-size:7px}
+ .field-label{font-size:8px}
+ .range-scale{font-size:7px}
+ .keyboard-note{font-size:7px}
+ .telemetry-grid small{font-size:7px;min-height:22px}
+ .telemetry-grid strong{font-size:13px}
+ .planet-card .type{font-size:7px}
+ .planet-card p{font-size:9px;line-height:1.75}
+ .lesson>span{font-size:8px}
+ .lesson p{font-size:10px;line-height:1.75}
+ .event{font-size:8px}
+}
