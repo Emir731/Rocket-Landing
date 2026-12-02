@@ -357,3 +357,20 @@ test('gas-giant probe terminates at the depth limit without claiming a landing',
   assert.ok(flight.events[0].includes('depth limit'));
   assert.equal(flight.touchdown, null);
 });
+
+
+test('all 18 worlds keep flight state finite and conserve dry mass plus propellant', () => {
+  for (const body of WORLDS) {
+    const flight = createFlight(body, 900, 'chemical');
+    flight.status = 'running';
+    flight.throttle = 0.35;
+    flight.pitch = 0.04;
+    for (let i = 0; i < 600 && flight.status === 'running'; i++) stepFlight(flight, 1 / 60);
+    for (const key of ['time', 'altitude', 'vx', 'vy', 'mass', 'fuel', 'x']) {
+      assert.ok(Number.isFinite(flight[key]), `${body.name}: ${key}`);
+    }
+    assert.ok(flight.mass >= 800, body.name);
+    assert.ok(flight.fuel >= 0, body.name);
+    assert.ok(Math.abs(flight.mass - (800 + flight.fuel)) < 1e-6, body.name);
+  }
+});
