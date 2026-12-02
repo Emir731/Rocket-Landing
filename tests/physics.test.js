@@ -344,3 +344,16 @@ test('environment helpers remain finite for invalid altitude input', () => {
     }
   }
 });
+
+
+test('gas-giant probe terminates at the depth limit without claiming a landing', () => {
+  const neptune = WORLDS.find(world => world.id === 'neptune');
+  const flight = createFlight(neptune);
+  flight.status = 'running';
+  flight.altitude = -50_000;
+  flight.vy = -100;
+  stepFlight(flight, 1 / 60);
+  assert.equal(flight.status, 'probe-lost');
+  assert.ok(flight.events[0].includes('depth limit'));
+  assert.equal(flight.touchdown, null);
+});
