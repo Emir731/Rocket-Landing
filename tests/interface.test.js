@@ -56,9 +56,9 @@ test('layout supports narrow screens and reduced-motion preferences', () => {
 
 test('methodology explains idealized attitude input in both languages', () => {
   assert.match(html, /<strong>04<\/strong>/);
-  assert.match(app, /Planar attitude response uses a simplified bounded-torque controller/);
+  assert.match(app, /Pitch is an idealized direct input/);
   assert.match(app, /Dolandyryş çaklamalary/);
-  assert.match(readme, /not a full 6-DOF rigid-body model/);
+  assert.match(readme, /angular rate, moment of inertia, actuator response/);
   assert.match(app, /SPHERICAL MODEL GRAVITY/);
 });
 
@@ -72,6 +72,5 @@ test('mobile controls use larger touch targets and readable telemetry', () => {
 test('physics model explicitly distinguishes gas-giant probes from solid landings', () => {
   assert.match(physics, /solid===false/);
   assert.match(physics, /probe-lost/);
-  assert.match(html, /2D hereket we tekizlikdäki egiliş modeli/);
-  assert.match(html, /id="attitude"/);
+  assert.match(html, /2D nokat-massa uçuş modeli/);
 });
