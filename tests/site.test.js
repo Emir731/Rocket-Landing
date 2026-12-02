@@ -127,3 +127,11 @@ test('lander view is synchronized after selecting, reconfiguring or resetting a 
   const app = await readFile(appUrl, 'utf8');
   assert.ok((app.match(/if\(scene3d\)scene3d\.update\(flight\)/g) || []).length >= 4);
 });
+
+
+test('changing fuel or engine while paused restores a startable ready state', async () => {
+  const app = await readFile(appUrl, 'utf8');
+  assert.match(app, /function reconfigureFlight\(fuel,engine\)\{stopFlightLoop\(\);flight=createFlight\(flight\.body,fuel,engine\)/);
+  assert.match(app, /if\(flight\.status!=='running'\)reconfigureFlight\(Number\(e\.target\.value\),\$\('engine-select'\)\.value\)/);
+  assert.match(app, /if\(flight\.status!=='running'\)reconfigureFlight\(Number\(\$\('fuel-range'\)\.value\),\$\('engine-select'\)\.value\)/);
+});
