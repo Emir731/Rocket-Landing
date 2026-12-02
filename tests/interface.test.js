@@ -53,6 +53,13 @@ test('layout supports narrow screens and reduced-motion preferences', () => {
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 });
 
+test('mobile controls use larger touch targets and readable telemetry', () => {
+  assert.match(css, /\.language-switch\{height:44px\}/);
+  assert.match(css, /\.menu-toggle\{width:44px;height:44px\}/);
+  assert.match(css, /\.viewport-controls button\{width:40px;height:40px\}/);
+  assert.match(css, /\.telemetry-grid small\{font-size:7px/);
+});
+
 test('physics model explicitly distinguishes gas-giant probes from solid landings', () => {
   assert.match(physics, /solid===false/);
   assert.match(physics, /probe-lost/);
